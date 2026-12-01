@@ -35,6 +35,7 @@ export const FIXTURES = {
   outletUSB:   { name: 'USB-C combo outlet', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.23, 0.04, 0.375], defaults: { height: 1.33, device: 'Duplex + USB-C' } },
   outlet240:   { name: '240 V outlet (range/dryer)', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.37, 0.04, 0.37], defaults: { height: 0.5, device: '240V 50A' } },
   switch:      { name: 'Light switch / dimmer', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.23, 0.04, 0.375], defaults: { height: 4.0, device: 'Dimmer', controls: null } },
+  smoke:       { name: 'Smoke / CO alarm (hardwired, interconnected)', cat: 'Outlets & switches', category: 'electrical', mount: 'ceiling', size: [0.46, 0.46, 0.15], defaults: { device: 'Photoelectric smoke + CO combo' } },
 };
 export const FIXTURE_CATS = ['Ceiling', 'Pendant', 'Chandelier', 'Wall', 'Lamp', 'Task', 'Outlets & switches'];
 export const isFixture = (o) => !!FIXTURES[o?.type];
@@ -141,7 +142,11 @@ export function buildFixture(o, ctx, opts = {}) {
   const lights = [];
   const L = (light, cdPerLm) => { light.userData.cdPerLm = cdPerLm; if (!opts.ghost) { lights.push(light); g.add(light); } return light; };
 
-  if (def.category === 'electrical') {
+  if (o.type === 'smoke') { // round ceiling alarm
+    const d = add(new THREE.Mesh(new THREE.CylinderGeometry(o.w / 2, o.w / 2 * 0.92, o.h, 28), mat('alarm', () => new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.5 }))));
+    d.position.y = -o.h / 2;
+    const led = add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.01, 8), mat('led', () => new THREE.MeshBasicMaterial({ color: 0x31c46b })))); led.position.set(0.12, -o.h - 0.004, 0);
+  } else if (def.category === 'electrical') {
     const plate = add(new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, 0.03), mat('plate', () => new THREE.MeshStandardMaterial({ color: 0xf7f6f2, roughness: 0.4 }))));
     plate.position.set(0, 0, 0.015);
     const det = mat('slot', () => new THREE.MeshStandardMaterial({ color: 0x6b6f75, roughness: 0.6 }));

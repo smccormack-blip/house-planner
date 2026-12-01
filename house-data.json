@@ -1345,7 +1345,24 @@
       ],
       "z": "0",
       "confidence": "confirmed",
-      "source": "Owner (8 ft) + plans A6 (full length)"
+      "source": "Owner (8 ft) + plans A6 (full length)",
+      "stair": {
+        "x0": "W + 8 - 3.5",
+        "y0": "L",
+        "width": 3.5,
+        "landing": 3.5,
+        "dir": [
+          0,
+          1
+        ],
+        "gapDir": [
+          1,
+          0
+        ],
+        "turn": "left",
+        "confidence": "speculative",
+        "source": "Owner: stair off the north end of the deck to the backyard; landing turns the stair to the left going down. Width, landing size and position along the deck edge are placeholders."
+      }
     }
   ],
   "materials": {

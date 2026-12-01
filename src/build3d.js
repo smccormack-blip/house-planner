@@ -197,6 +197,7 @@ export function buildScene(R, opts = {}) {
     if (s.z > R.env.lowerZ + 1) { // raised deck: beam + posts to grade, rim joist, guard with surface-mounted posts
       G('porches').add(buildDeckSupports(s, R, tag));
       if (s.guard !== false) G('porches').add(buildDeckGuard(s, R, tag));
+      if (s.stair) G('porches').add(buildDeckStair(s, R, M, tag));
     }
   }
 
@@ -352,14 +353,98 @@ function buildDeckGuard(s, R, tag) {
     if (onHouse(a) && onHouse(b)) continue; // edge against the house wall
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.5) continue;
     const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], out = area > 0 ? [dir[1], -dir[0]] : [-dir[1], dir[0]];
-    // pseudo-wall straddling the deck edge: face A (local z=0) on the outside
-    const w = { id: s.id + '-guard-' + i, name: 'Deck guard', confidence: s.confidence, a, b, dir, normal: out, len, thickness: 0 };
-    g.add(buildCableRail(w, s.z, s.z + 3.0, tag, placed, { surfaceMount: { drop: rimH }, kind: 'porch' }));
+    // leave a gap where the stair leaves the deck
+    let pieces = [[0, len]];
+    if (s.stair) {
+      const st = s.stair, gx = [st.x0, st.y0], gy = [st.x0 + st.gapDir[0] * st.width, st.y0 + st.gapDir[1] * st.width];
+      const proj = (p) => [(p[0] - a[0]) * dir[0] + (p[1] - a[1]) * dir[1], Math.abs((p[0] - a[0]) * -dir[1] + (p[1] - a[1]) * dir[0])];
+      const [t0, o0] = proj(gx), [t1, o1] = proj(gy);
+      if (o0 < 0.2 && o1 < 0.2) pieces = [[0, Math.min(t0, t1)], [Math.max(t0, t1), len]].filter(([u, v]) => v - u > 0.4);
+    }
+    for (const [u, v] of pieces) {
+      const pa = [a[0] + dir[0] * u, a[1] + dir[1] * u], pb = [a[0] + dir[0] * v, a[1] + dir[1] * v];
+      // pseudo-wall straddling the deck edge: face A (local z=0) on the outside
+      const w = { id: s.id + '-guard-' + i + '-' + u.toFixed(1), name: 'Deck guard', confidence: s.confidence, a: pa, b: pb, dir, normal: out, len: v - u, thickness: 0 };
+      g.add(buildCableRail(w, s.z, s.z + 3.0, tag, placed, { surfaceMount: { drop: rimH }, kind: 'porch' }));
+    }
     // rim joist the posts bolt to
     const rim = new THREE.Mesh(boxUV(new THREE.BoxGeometry(len, rimH, rimT)), PM.post);
     rim.position.copy(toThree((a[0] + b[0]) / 2 - out[0] * rimT / 2, (a[1] + b[1]) / 2 - out[1] * rimT / 2, s.z - rimH / 2));
     rim.rotation.y = Math.atan2(dir[1], dir[0]); rim.castShadow = rim.receiveShadow = true; g.add(tag(rim, { kind: 'porch', id: s.id, name: 'Deck rim', confidence: s.confidence }));
   }
+  return g;
+}
+
+// ------------------------------------------------------------------ deck stair (two flights + landing)
+// Leaves the deck along `dir` (unit vector), lands, then turns 90° (left or right as you walk down) to grade.
+function buildDeckStair(s, R, M, tag) {
+  const st = s.stair, g = new THREE.Group(), PM = porchMaterials(), RM = railMaterials();
+  const ud = { kind: 'porch', id: s.id + '-stair', name: 'Deck stair', confidence: st.confidence || 'speculative' };
+  const zTop = s.z, zG = R.env.lowerZ - 0.34, rise = zTop - zG;
+  const n = Math.ceil(rise / (7.75 / 12)), r = rise / n, tread = 10 / 12, W = st.width;
+  const n1 = st.flight1 ?? Math.floor(n / 2), n2 = n - n1;
+  const d1 = st.dir, left = st.turn !== 'right';
+  const d2 = left ? [-d1[1], d1[0]] : [d1[1], -d1[0]];          // direction of the second flight (walking down)
+  const across1 = [-d2[0], -d2[1]];                                // flight 1 width runs away from flight 2's side
+  // flight 1 footprint starts at the deck edge: corner p0 is on the flight-2 side
+  const p0 = [st.x0, st.y0];
+  const P = (o, u, v) => [o[0] + d1[0] * u + across1[0] * v, o[1] + d1[1] * u + across1[1] * v];
+  const box = (sx, sy, sz, x, y, z, mat, rotZ = 0) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.copy(toThree(x, y, z)); m.rotation.y = rotZ; m.castShadow = m.receiveShadow = true; g.add(tag(m, ud)); return m; };
+  const ang = (d) => Math.atan2(d[1], d[0]);
+  // flight 1: treads going away from the deck
+  const run1 = (n1 - 1) * tread, zL = zTop - n1 * r;
+  for (let i = 1; i < n1; i++) { const c = P(p0, (i - 0.5) * tread, W / 2); box(tread + 0.08, 0.1, W, c[0], c[1], zTop - i * r - 0.05, M.deck, ang(d1)); }
+  // landing
+  const Lc = P(p0, run1 + st.landing / 2, W / 2);
+  box(st.landing, 0.25, W, Lc[0], Lc[1], zL - 0.125, M.deck, ang(d1));
+  for (const [u, v] of [[run1 + 0.25, 0.25], [run1 + st.landing - 0.25, 0.25], [run1 + 0.25, W - 0.25], [run1 + st.landing - 0.25, W - 0.25]]) {
+    const c = P(p0, u, v); box(0.46, zL - 0.25 - zG, 0.46, c[0], c[1], (zL - 0.25 + zG) / 2, PM.post, ang(d1));
+  }
+  // flight 2: leaves the landing's flight-2 side, heading d2
+  const q0 = P(p0, run1, 0); // landing corner on the flight-2 side, nearest the deck
+  const Q = (u, v) => [q0[0] + d2[0] * u + d1[0] * v, q0[1] + d2[1] * u + d1[1] * v];
+  const run2 = (n2 - 1) * tread;
+  for (let i = 1; i < n2; i++) { const c = Q((i - 0.5) * tread, st.landing / 2); box(tread + 0.08, 0.1, st.landing, c[0], c[1], zL - i * r - 0.05, M.deck, ang(d2)); }
+  // stringers (3 per flight)
+  const stringer = (a, b) => { // a/b: [x,y,z] nosing line points
+    const A = toThree(...a), B = toThree(...b), dir = B.clone().sub(A), len = dir.length();
+    const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(len, 0.77, 0.125)), PM.post);
+    m.position.copy(A.clone().add(B).multiplyScalar(0.5)).add(new THREE.Vector3(0, -0.45, 0));
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), dir.clone().normalize(), new THREE.Vector3(0, 1, 0))).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
+    m.castShadow = m.receiveShadow = true; g.add(tag(m, ud));
+  };
+  for (const v of [0.06, W / 2, W - 0.06]) { const a = P(p0, 0, v), b = P(p0, run1, v); stringer([...a, zTop], [...b, zL]); }
+  for (const v of [0.06, st.landing / 2, st.landing - 0.06]) { const a = Q(0, v), b = Q(run2 + tread, v); stringer([...a, zL], [...b, zG + 0.1]); }
+  // guards: sloped rails on both sides of each flight, level rails on the landing's open sides
+  const H = 3.0;
+  const sloped = (a, b) => g.add(buildSlopedRail(a, b, H, RM, tag, ud));
+  sloped([...P(p0, 0, 0), zTop], [...P(p0, run1, 0), zL]);
+  sloped([...P(p0, 0, W), zTop], [...P(p0, run1, W), zL]);
+  sloped([...Q(0, st.landing), zL], [...Q(run2, st.landing), zG + r]);
+  sloped([...Q(0, 0), zL], [...Q(run2, 0), zG + r]);
+  // landing: far side (beyond flight 1) and the outer side
+  const placed = new Set();
+  const levelRail = (pa, pb) => {
+    const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]); if (len < 0.4) return;
+    const dir = [(pb[0] - pa[0]) / len, (pb[1] - pa[1]) / len];
+    g.add(buildCableRail({ id: ud.id + '-landing', name: 'Landing guard', confidence: ud.confidence, a: pa, b: pb, dir, normal: [-dir[1], dir[0]], len, thickness: 0 }, zL, zL + H, tag, placed, { kind: 'porch' }));
+  };
+  levelRail(P(p0, run1 + st.landing, 0), P(p0, run1 + st.landing, W));
+  levelRail(P(p0, run1, W), P(p0, run1 + st.landing, W));
+  g.userData.stairInfo = { risers: n, riser: r, tread, flight1: n1, flight2: n2 };
+  return g;
+}
+function buildSlopedRail(a, b, H, RM, tag, ud) {
+  // a, b: [x,y,z] points on the nosing line; rail top H above it (measured vertically)
+  const g = new THREE.Group(), A = toThree(...a), B = toThree(...b);
+  const post = (p, top) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(RAIL.post, top, RAIL.post)), RM.post); m.position.copy(p).add(new THREE.Vector3(0, top / 2 - 0.9, 0)); m.castShadow = true; g.add(tag(m, ud)); };
+  post(A, H + 0.9 - RAIL.capT); post(B, H + 0.9 - RAIL.capT);
+  const dir = B.clone().sub(A), len = dir.length(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), dir.clone().normalize(), new THREE.Vector3(0, 1, 0))).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
+  const piece = (h, w, dy, mat) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(len, h, w)), mat); m.quaternion.copy(q); m.position.copy(A).add(B).multiplyScalar(0.5).add(new THREE.Vector3(0, dy, 0)); m.castShadow = true; g.add(tag(m, ud)); };
+  piece(RAIL.capT, RAIL.capW, H - RAIL.capT / 2, RM.cap);
+  piece(RAIL.board, RAIL.boardT, H - RAIL.capT - RAIL.board / 2, RM.board);
+  const rodTop = H - RAIL.capT - RAIL.board - 0.25, rodBot = 0.3;
+  for (let i = 0; i < RAIL.rods; i++) piece(RAIL.rodR * 2, RAIL.rodR * 2, rodBot + (rodTop - rodBot) * i / (RAIL.rods - 1), RM.rod);
   return g;
 }
 
@@ -531,7 +616,7 @@ function buildRoof(R, M) {
   const fa = new THREE.Mesh(fg, fasciaMat); fa.castShadow = true; fa.receiveShadow = true;
   fa.userData = { kind: 'roof', id: 'roof', confidence: 'inferred', baseMat: fasciaMat };
   // fascia: close the roof edge
-  mu.name = 'ceilingVault'; mt.name = 'roofTop';
+  mu.name = 'ceilingVault'; mt.name = 'roofTop'; so.name = 'roofSoffit'; fa.name = 'roofFascia';
   grp.add(mu, mt, so, fa);
   return grp;
 }

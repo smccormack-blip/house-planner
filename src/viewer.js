@@ -4,7 +4,9 @@ import * as THREE from '@hp/vendor/three.module.js';
 import { OrbitControls } from '@hp/vendor/addons/controls/OrbitControls.js';
 import { TransformControls } from '@hp/vendor/addons/controls/TransformControls.js';
 import { CSS2DRenderer, CSS2DObject } from '@hp/vendor/addons/renderers/CSS2DRenderer.js';
-import { buildScene, toThree, resolveFinishes } from '@hp/src/build3d.js';
+import { buildScene, toThree, resolveFinishes, wallMatrix } from '@hp/src/build3d.js';
+import { buildFraming, T as LUMBER_T } from '@hp/src/framing.js';
+import { computeWiring, isElectrical } from '@hp/src/wiring.js';
 import { finishMaterial } from '@hp/src/materials.js';
 import { EffectComposer } from '@hp/vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from '@hp/vendor/addons/postprocessing/RenderPass.js';
@@ -77,6 +79,7 @@ export class Viewer extends EventTarget {
       this._sceneVersion++; this._lastActivity = performance.now();
       if (e.archChanged) this.rebuildArch();
       this.rebuildObjects();
+      if (this.framingView) this._buildWiring(); else this.wiring = null;
       this._scheduleLightLevels();
       // drop selection if its target vanished
       if (this.selection?.kind === 'multi') {
@@ -130,6 +133,10 @@ export class Viewer extends EventTarget {
     this.planOverlay = new THREE.Group();
     this.symRoot = new THREE.Group(); // plan symbols for fixtures above the cut line (pickable)
     s.add(this.archRoot, this.objRoot, this.helpers, this.labels, this.planOverlay, this.symRoot);
+    // framing view (studs, joists, rafters) + wiring overlay (boxes, runs, bore holes)
+    this.framingView = false; this.framingLayers = { walls: true, floors: true, roof: true, wiring: true, ghost: false };
+    this.framingRoot = new THREE.Group(); this.framingRoot.visible = false; this.wiringRoot = new THREE.Group(); this.wiringRoot.visible = false;
+    s.add(this.framingRoot, this.wiringRoot);
     // physical sky (background) + a twin used to build the image-based-lighting environment
     this.sky = new Sky(); this.sky.scale.setScalar(4000); s.add(this.sky);
     this.envSky = new Sky(); this.envSky.scale.setScalar(10); this.envScene = new THREE.Scene(); this.envScene.add(this.envSky);
@@ -343,7 +350,77 @@ export class Viewer extends EventTarget {
     this._buildRoomLabels();
     this._buildPlanOverlay();
     this._buildGrid();
+    this.framing = null;
+    if (this.framingView) this._buildFraming();
     this._applyToggles();
+  }
+
+  // ------------------------------------------------------------ framing + wiring
+  setFramingView(on) {
+    if (on === this.framingView) return;
+    this.framingView = on;
+    if (on && !this.framing) this._buildFraming();
+    if (on) this._buildWiring();
+    this._applyToggles(); this._shadowsDirty(); this._wake = performance.now();
+    this._emit('framing');
+  }
+  setFramingLayer(k, v) { this.framingLayers[k] = v; this._applyToggles(); this._shadowsDirty(); this._emit('framing'); }
+  _buildFraming() {
+    disposeTree(this.framingRoot);
+    this.framing = buildFraming(this.R);
+    this.framingRoot.add(this.framing.group);
+    this._buildWiring();
+  }
+  _buildWiring() {
+    disposeTree(this.wiringRoot);
+    if (!this.framing) return;
+    const doc = this.store.doc;
+    try { this.wiring = computeWiring(doc, this.R, this.framing, this.fctx); } catch (err) { console.error('wiring', err); this.wiring = null; return; }
+    const W = this.wiring, R = this.R, colorOf = (id) => new THREE.Color(doc.electrical?.circuits?.find((c) => c.id === id)?.color || '#9aa3ad');
+    const unit = new THREE.BoxGeometry(1, 1, 1), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    // device boxes, in the wall cavity / above the ceiling, coloured by circuit
+    const boxMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+    const devs = [...W.devices, ...(W.panel ? [W.panel] : [])];
+    for (const d of devs) {
+      const mesh = new THREE.Mesh(unit, d.panel ? new THREE.MeshStandardMaterial({ color: 0x8b9199, metalness: 0.5, roughness: 0.4 }) : boxMat.clone());
+      if (!d.panel) mesh.material.color.copy(d.o.circuit ? colorOf(d.o.circuit) : new THREE.Color(0x6aa9ff));
+      if (d.kind === 'wall') {
+        const w = R.wallById[d.wall], depth = Math.min(d.box.d, w.thickness);
+        const dd = d.side === 1 ? depth / 2 : w.thickness - depth / 2;
+        mesh.matrixAutoUpdate = false;
+        mesh.matrix.copy(wallMatrix(w)).multiply(m4.compose(v.set(d.s, d.z, dd), q.identity(), sc.set(d.box.w, d.box.h, depth)));
+      } else { mesh.position.copy(toThree(d.x, d.y, d.z + d.box.h / 2)); mesh.scale.set(d.box.w, d.box.h, d.box.d); }
+      mesh.userData = d.panel ? { kind: 'panel' } : { kind: 'object', id: d.id };
+      this.wiringRoot.add(mesh);
+    }
+    // cable runs as thin tubes, one instanced mesh per circuit
+    const cyl = new THREE.CylinderGeometry(0.03, 0.03, 1, 6);
+    const byC = new Map();
+    for (const r of W.runs) { if (!byC.has(r.circuit)) byC.set(r.circuit, []); for (let i = 1; i < r.pts.length; i++) byC.get(r.circuit).push([r.pts[i - 1], r.pts[i], r.switchLeg]); }
+    for (const [cid, segs] of byC) {
+      const im = new THREE.InstancedMesh(cyl, new THREE.MeshBasicMaterial({ color: colorOf(cid) }), segs.length);
+      segs.forEach(([a, b], i) => {
+        const A = toThree(...a), B = toThree(...b), dir = B.clone().sub(A), len = Math.max(0.001, dir.length());
+        q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        im.setMatrixAt(i, m4.compose(A.clone().add(B).multiplyScalar(0.5), q, sc.set(1, len, 1)));
+      });
+      im.userData = { kind: 'run', circuit: cid }; im.computeBoundingSphere(); this.wiringRoot.add(im);
+    }
+    // bore holes through studs (horizontal, along the wall) and plates (vertical)
+    const holes = W.runs.flatMap((r) => r.bores).filter((b) => b.kind === 'stud' || b.kind === 'plate');
+    if (holes.length) {
+      const hg = new THREE.CylinderGeometry(0.035, 0.035, 1, 10), im = new THREE.InstancedMesh(hg, new THREE.MeshBasicMaterial({ color: 0x1b1b1b }), holes.length);
+      holes.forEach((b, i) => {
+        const w = R.wallById[b.wall];
+        const local = b.kind === 'stud'
+          ? m4.compose(v.set(b.s, b.z, w.thickness / 2), q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2), sc.set(1, LUMBER_T + 0.03, 1))
+          : m4.compose(v.set(b.s, b.z, w.thickness / 2), q.identity(), sc.set(1, LUMBER_T * (b.plates || 1) + 0.04, 1));
+        im.setMatrixAt(i, wallMatrix(w).multiply(local));
+      });
+      im.userData = { kind: 'bores' }; im.computeBoundingSphere(); this.wiringRoot.add(im);
+    }
+    this._applyToggles();
+    this._emit('wiring');
   }
 
   /** context the lighting module needs to place fixtures against the current architecture */
@@ -748,12 +825,23 @@ export class Viewer extends EventTarget {
     const plan = this.mode === 'plan';
     const t = this.toggles;
     const roofTop = g.roof.getObjectByName('roofTop'), vault = g.roof.getObjectByName('ceilingVault');
-    roofTop.visible = t.roof && !plan && !t.section;
-    vault.visible = t.ceilings && !plan && !t.section;
-    if (g.ceilings) g.ceilings.visible = t.ceilings && !plan && !t.section;
-    g.exteriorWalls.visible = t.extWalls || plan;
+    const fv = this.framingView, FL = this.framingLayers;
+    roofTop.visible = t.roof && !plan && !t.section && !fv;
+    vault.visible = t.ceilings && !plan && !t.section && !fv;
+    for (const nm of ['roofSoffit', 'roofFascia']) { const m = g.roof.getObjectByName(nm); if (m) m.visible = roofTop.visible; }
+    if (g.ceilings) g.ceilings.visible = t.ceilings && !plan && !t.section && !fv;
+    g.exteriorWalls.visible = (t.extWalls || plan) && (!fv || FL.ghost);
+    for (const k of ['interiorWalls', 'trim', 'glazing']) if (g[k]) g[k].visible = !fv || (k === 'interiorWalls' && FL.ghost);
+    this._ghostWalls(fv && FL.ghost);
     // plan: show only the chosen level's floors
-    if (g.mainFloor) g.mainFloor.visible = !(plan && this.level === 'lower');
+    if (g.mainFloor) g.mainFloor.visible = !(plan && this.level === 'lower') && !fv;
+    // framing view: studs/plates, floor joists, roof framing as separate layers; wiring overlay
+    this.framingRoot.visible = fv;
+    if (this.framing) for (const im of this.framing.group.children) {
+      const ty = im.userData.type;
+      im.visible = ['joist', 'joistHdr'].includes(ty) || (ty === 'rim' && im.userData.members.every((m) => m.world)) ? FL.floors : ['rafter', 'ridge'].includes(ty) ? FL.roof : FL.walls;
+    }
+    this.wiringRoot.visible = fv && FL.wiring;
     const clip = plan || t.section;
     this.clipPlane.constant = plan ? this.cutY : 4.5;
     this.renderer.clippingPlanes = clip ? [this.clipPlane] : [];
@@ -769,7 +857,20 @@ export class Viewer extends EventTarget {
     this.landscape.visible = !plan;
     for (const [id, node] of this.objectNodes || []) {
       const o = this.store.doc.objects.find((x) => x.id === id);
-      node.visible = !plan || (o && this._objectVisibleOnLevel(o));
+      node.visible = !!((!plan || (o && this._objectVisibleOnLevel(o))) && (!fv || (o && isElectrical(o) && !FL.wiring)));
+    }
+  }
+
+  /** framing view "sheathing ghost": exterior/interior walls drawn faintly so studs read in context */
+  _ghostWalls(on) {
+    const g = this.archGroups; if (!g) return;
+    for (const k of ['exteriorWalls', 'interiorWalls']) {
+      g[k]?.traverse((m) => {
+        if (!m.isMesh) return;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        if (on && !m.userData._ghost) { m.userData._ghost = m.material; const gm = mats.map((x) => { const c = x.clone(); c.transparent = true; c.opacity = 0.12; c.depthWrite = false; return c; }); m.material = Array.isArray(m.material) ? gm : gm[0]; m.castShadow = false; }
+        else if (!on && m.userData._ghost) { m.material = m.userData._ghost; delete m.userData._ghost; m.castShadow = true; }
+      });
     }
   }
 
@@ -870,9 +971,11 @@ export class Viewer extends EventTarget {
       const sh = this._hits(e, [this.symRoot])[0];
       if (sh) return { kind: 'object', id: sh.object.userData.id, point: sh.point };
     }
-    const h = this._hits(e, [this.objRoot, this.archRoot])[0];
+    const h = this._hits(e, this.framingView ? [this.wiringRoot, this.framingRoot, this.objRoot, this.archRoot] : [this.objRoot, this.archRoot])[0];
     if (!h) return null;
     const ud = h.object.userData || {};
+    if (ud.kind === 'framing') return { kind: 'framing', member: ud.members[h.instanceId], point: h.point };
+    if (ud.kind === 'run' || ud.kind === 'bores' || ud.kind === 'panel') return { kind: ud.kind, circuit: ud.circuit, point: h.point };
     if (ud.kind === 'object') return { kind: 'object', id: ud.id, point: h.point };
     if (ud.kind === 'ceiling') {
       const room = ud.room !== 'great' && ud.room ? ud.room : (this.R.rooms.find((r) => r.level === 'main' && pointInPoly([h.point.x, -h.point.z], r.polygon))?.id || 'great');
@@ -999,6 +1102,7 @@ export class Viewer extends EventTarget {
     if (this.tool === 'measure') return this._measureClick(e);
     if (this.tool === 'place') return this._placeCommit(e);
     const p = this.pick(e);
+    if (p && ['framing', 'run', 'bores', 'panel'].includes(p.kind)) { this.framingPick = p; this._emit('framingpick', p); return; }
     if ((e.shiftKey || e.ctrlKey || e.metaKey) && (p?.kind === 'object' || !p)) { if (p) this.toggleInSelection(p.id); return; }
     this.select(p ? { kind: p.kind, id: p.id, ...(p.side ? { side: p.side } : {}) } : null);
   }

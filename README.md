@@ -31,3 +31,12 @@ Finishes → Render quality: **High** (ambient occlusion, bloom, anti-aliasing),
 cheaper sun shadow, no MSAA). The starting tier is picked from the GPU (older Intel HD/UHD → Low, Iris Xe →
 Standard); resolution scales down automatically when frames are slow, and the tier drops if that isn't enough.
 The view stops redrawing while nothing moves. Force a tier with `?quality=low|standard|high` in the URL.
+
+## Framing & wiring (Framing tab)
+
+`src/framing.js` auto-frames the model: 16" o.c. studs, king/jack studs, headers sized by span, rough sills
+and cripples, double top plates, rake plates in the gables, PT sill plates on the slab, rim boards, main-floor
+I-joists (assumed E–W), loft joists, 24" o.c. rafters and ridges. `src/wiring.js` places electrical boxes in
+the stud bays, proposes circuits (editable panel schedule), auto-routes cable runs with bore holes and
+lengths, checks box fill and runs NEC 2023 / IRC code checks. `src/ui-framing.js` is the tab, including
+printable wall elevations.

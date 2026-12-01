@@ -6,6 +6,7 @@ import { FIXTURES, isLight } from '@hp/src/lighting.js';
 import { installLightingUI, envControlsHTML, compatibleTypes } from '@hp/src/ui-lighting.js';
 import { installFinishesUI } from '@hp/src/ui-finishes.js';
 import { installDesignsUI } from '@hp/src/ui-designs.js';
+import { installFramingUI } from '@hp/src/ui-framing.js';
 import { LIBRARY, optionsFor } from '@hp/src/materials.js';
 import { resolveFinishes } from '@hp/src/build3d.js';
 import { fcColor } from '@hp/src/lighting.js';
@@ -60,6 +61,7 @@ export class UI {
     this._initTouchWalk();
     store.subscribe((e) => { this.renderAll(); if (e.type !== 'commit') this.toast(`${e.type === 'undo' ? 'Undid' : 'Redid'}: ${e.label}`); });
     for (const ev of ['selection', 'mode', 'tool', 'toggles', 'gizmo']) viewer.addEventListener(ev, () => this.renderAll());
+    for (const ev of ['framingpick', 'wiring']) viewer.addEventListener(ev, () => { if (this.tab === 'framing') this.renderPanel(); });
     viewer.addEventListener('perf', (e) => this.toast(e.detail.message));
     viewer.addEventListener('measure', () => { if (this.tab === 'measure') this.renderPanel(); this.renderStatus(); });
     viewer.addEventListener('cursor', (e) => { this.cursor = e.detail; this.renderStatus(); });
@@ -189,18 +191,20 @@ export class UI {
 
   // ------------------------------------------------------------ panel
   renderPanel() {
-    const tabs = [['inspect', this.viewer.selection ? 'Inspector' : 'Overview'], ['dims', 'Dimensions'], ['library', 'Furniture'], ['lighting', 'Lighting'], ['finishes', 'Finishes'], ['designs', 'Designs'], ['measure', 'Measure']];
+    const tabs = [['inspect', this.viewer.selection ? 'Inspector' : 'Overview'], ['dims', 'Dimensions'], ['library', 'Furniture'], ['lighting', 'Lighting'], ['framing', 'Framing'], ['finishes', 'Finishes'], ['designs', 'Designs'], ['measure', 'Measure']];
+    // framing view follows the Framing tab, and stays on while you inspect something you clicked in it
+    this.viewer.setFramingView(this.tab === 'framing' || !!this.framingSticky);
     if (this.tab === 'help') tabs.push(['help', 'Shortcuts']);
     this.el.panel.innerHTML = `<button class="sheet-handle" data-sheet title="Show or hide the panel"><i></i></button><div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="pane"></div>`;
     this.el.panel.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => {
-      const same = this.tab === b.dataset.tab; this.tab = b.dataset.tab;
+      const same = this.tab === b.dataset.tab; this.tab = b.dataset.tab; this.framingSticky = this.tab === 'framing';
       if (this.phoneLayout) this._setSheet(!(same && this.sheetOpen)); // phone: tap a tab to open it, tap it again to close
       this.renderPanel();
     });
     this.el.panel.querySelector('[data-sheet]').onclick = () => this._setSheet(!this.sheetOpen);
     if (this.phoneLayout) this.el.panel.querySelector('.tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const pane = this.el.panel.querySelector('.pane');
-    ({ inspect: () => this._inspect(pane), dims: () => this._dims(pane), library: () => this._library(pane), lighting: () => this._lighting(pane), finishes: () => this._finishes(pane), designs: () => this._designs(pane), measure: () => this._measure(pane), help: () => this._help(pane) })[this.tab]();
+    ({ inspect: () => this._inspect(pane), dims: () => this._dims(pane), library: () => this._library(pane), lighting: () => this._lighting(pane), framing: () => this._framing(pane), finishes: () => this._finishes(pane), designs: () => this._designs(pane), measure: () => this._measure(pane), help: () => this._help(pane) })[this.tab]();
   }
 
   _inspect(pane) {
@@ -861,3 +865,4 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 
 installFinishesUI(UI);
 installDesignsUI(UI);
+installFramingUI(UI);

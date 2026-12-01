@@ -271,6 +271,9 @@ export function installLightingUI(UI) {
       this._field(main, { label: 'Device', raw: o.device || '', kind: 'text', onCommit: set('Change device', (x, val) => { x.device = val; }) });
       if (o.type === 'switch') selectRow(main, 'Controls group', [['', '(nothing)'], ...groups.map((g) => [g.id, g.name])], o.controls || '', set('Change switch group', (x, val) => { x.controls = val || null; }));
     }
+    // breaker circuit (Framing → Circuits)
+    const circuits = this.store.doc.electrical?.circuits || [];
+    if (circuits.length) selectRow(main, 'Breaker circuit', [['', '(unassigned)'], ...circuits.map((c) => [c.id, `${c.breaker}${c.poles === 2 ? '/' + (c.breaker + 1) : ''} · ${c.name} (${c.amps} A)`])], o.circuit || '', set('Change circuit', (x, val) => { x.circuit = val || null; }));
     // placement
     const env = {};
     if (def.mount === 'wall') {
