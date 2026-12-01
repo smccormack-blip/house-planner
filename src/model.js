@@ -212,7 +212,9 @@ export function resolveModel(model) {
     stair: s.stair && { ...s.stair, x0: E(s.stair.x0), y0: E(s.stair.y0), width: E(s.stair.width ?? 3.5), landing: E(s.stair.landing ?? s.stair.width ?? 3.5) } }));
   // covered porches / lean-tos: a shed roof hung off one exterior wall, carried on a beam and posts
   const st = model.structure, structure = st && {
-    beam: st.beam && { ...st.beam, x: E(st.beam.x), y0: E(st.beam.y0), y1: E(st.beam.y1) },
+    beam: st.beam && { ...st.beam, x: E(st.beam.x), y0: E(st.beam.y0), y1: E(st.beam.y1),
+      // explicit column stations (y) when measured; otherwise `columns` evenly spaced along the girder
+      columnsAt: st.beam.columnsAt ? st.beam.columnsAt.map(E) : null },
     joists: st.joists,
   };
   const porches = (model.porches || []).map((p) => ({ ...p, x0: E(p.x0), x1: E(p.x1), y0: E(p.y0), y1: E(p.y1), zWall: E(p.zWall),

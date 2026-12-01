@@ -205,6 +205,10 @@ function scanX(poly, y) { // x-intervals of a polygon on the horizontal line y
 }
 function scanY(poly, x) { return scanX(poly.map(([a, b]) => [b, a]), x); }
 
+export function columnStations(bm) {
+  if (bm.columnsAt?.length) return bm.columnsAt;
+  const n = bm.columns || 3; return Array.from({ length: n }, (_, i) => bm.y0 + (bm.y1 - bm.y0) * (i + 1) / (n + 1));
+}
 function frameFloors(R, out) {
   const env = R.env, F = 0.19; // I-joist flange width (2 5/16")
   // main floor: I-joists spanning east–west (confirmed TJI 250 from site photos) on a north–south girder
@@ -213,8 +217,8 @@ function frameFloors(R, out) {
   if (bm) {
     const zt = -env.floorThk, zb = zt - bm.depth;
     out.push({ type: 'girder', world: true, x0: bm.x - bm.width / 2, x1: bm.x + bm.width / 2, y0: bm.y0, y1: bm.y1, z0: zb, z1: zt, level: 'lower', label: bm.name });
-    const n = bm.columns || 3, c = 3.5 / 12;
-    for (let i = 1; i <= n; i++) { const y = bm.y0 + (bm.y1 - bm.y0) * i / (n + 1); out.push({ type: 'column', world: true, x0: bm.x - c / 2, x1: bm.x + c / 2, y0: y - c / 2, y1: y + c / 2, z0: env.lowerZ, z1: zb, level: 'lower' }); }
+    const c = 3.5 / 12;
+    for (const y of columnStations(bm)) { out.push({ type: 'column', world: true, x0: bm.x - c / 2, x1: bm.x + c / 2, y0: y - c / 2, y1: y + c / 2, z0: env.lowerZ, z1: zb, level: 'lower' }); }
   }
   if (main) {
     const z0 = -env.floorThk, z1 = -0.0625, ys = [];

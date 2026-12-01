@@ -479,7 +479,7 @@
       "kind": "guard",
       "level": "loft",
       "start": [
-        "tExt",
+        "tExt + 4.75",
         "yPart"
       ],
       "end": [
@@ -493,7 +493,8 @@
         "h": "loftZ + 3.0"
       },
       "confidence": "inferred",
-      "source": "Plans R5 3/05/26 A7, A8"
+      "source": "Plans R5 3/05/26 A7, A8",
+      "note": "Stops where the sloped ceiling drops below rail height (8:12 pitch: ≈4'-9\" in from the wall); the low knee space beyond is closed by the slope."
     },
     {
       "id": "guard-L2",
@@ -505,7 +506,7 @@
         "yPart"
       ],
       "end": [
-        "W - tExt",
+        "W - tExt - 4.75",
         "yPart"
       ],
       "thickness": "0.3",
@@ -515,7 +516,8 @@
         "h": "loftZ + 3.0"
       },
       "confidence": "inferred",
-      "source": "Plans R5 3/05/26 A7, A8"
+      "source": "Plans R5 3/05/26 A7, A8",
+      "note": "Stops where the sloped ceiling drops below rail height (8:12 pitch: ≈4'-9\" in from the wall); the low knee space beyond is closed by the slope."
     },
     {
       "id": "part-L1",
@@ -918,13 +920,13 @@
       "type": "door",
       "style": "french",
       "at": "L - 35.0",
-      "width": 6,
+      "width": 5.0,
       "sill": "lowerZ",
       "head": "lowerZ + 6.7",
       "level": "lower",
       "mark": "—",
       "confidence": "confirmed",
-      "source": "Owner photos 12/01/26 — white hinged French double doors near the north end of the west wall"
+      "source": "Owner video 12/01/26 (first-floor walkthrough), read by eye — confirm: 5'-0\" French door (pair of 2'-6\"), between W18 and the NW corner"
     },
     {
       "id": "W-w5",
@@ -985,14 +987,14 @@
     {
       "id": "L1-d1",
       "wall": "part-L1",
-      "type": "door",
-      "style": "interior",
+      "type": "opening",
+      "style": "cased-opening",
       "at": 10.0,
-      "width": 2.67,
+      "width": 3.0,
       "sill": "lowerZ",
       "head": "lowerZ + 6.83",
       "confidence": "speculative",
-      "source": "Owner video 12/01/26 shows a doorway from the family room up into the entry; position along the wall not measured"
+      "source": "Owner video 12/01/26 (first-floor walkthrough), read by eye — confirm: framed opening (no door hung) from the family room up onto the raised entry floor"
     }
   ],
   "floors": [
@@ -3847,9 +3849,13 @@
       "y1": "L - tExt",
       "width": 0.375,
       "depth": 0.97,
-      "columns": 3,
+      "columns": 2,
       "confidence": "inferred",
-      "source": "Owner photos 12/01/26 (steel columns under a N-S built-up beam); owner: mid-width, 3 columns. Exact x and spacing to be measured."
+      "source": "Owner photos + video 12/01/26: N-S built-up girder at mid-width on two steel columns in the family room (≈20 ft and ≈30 ft from the south wall); no free-standing column at the entry partition. Positions read by eye — measure to confirm.",
+      "columnsAt": [
+        20.0,
+        30.0
+      ]
     },
     "joists": {
       "type": "TJI 250",

@@ -225,9 +225,9 @@ export function buildScene(R, opts = {}) {
     const ud = { kind: 'structure', id: 'girder', name: bm.name, confidence: bm.confidence };
     const g = new THREE.Mesh(boxUV(new THREE.BoxGeometry(bm.width, bm.depth, bm.y1 - bm.y0)), wood);
     g.position.copy(toThree(bm.x, (bm.y0 + bm.y1) / 2, (zt + zb) / 2)); G('lowerLevel').add(tag(g, ud));
-    const n = bm.columns || 3;
-    for (let i = 1; i <= n; i++) {
-      const y = bm.y0 + (bm.y1 - bm.y0) * i / (n + 1);
+    const ys = bm.columnsAt?.length ? bm.columnsAt : Array.from({ length: bm.columns || 3 }, (_, k) => bm.y0 + (bm.y1 - bm.y0) * (k + 1) / ((bm.columns || 3) + 1));
+    for (let i = 1; i <= ys.length; i++) {
+      const y = ys[i - 1];
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.146, 0.146, zb - R.env.lowerZ, 16), steel);
       c.position.copy(toThree(bm.x, y, (zb + R.env.lowerZ) / 2)); G('lowerLevel').add(tag(c, { ...ud, id: 'column-' + i, name: 'Steel column' }));
     }
