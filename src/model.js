@@ -180,6 +180,7 @@ export function resolveModel(model) {
   }));
 
   const stairs = model.stairs.map((st) => {
+    if (st.type === 'spiral') return resolveSpiral(st, E);
     const treads = [];
     for (const fl of st.flights) {
       const s = pt(fl.start, env), width = E(fl.width), base = E(fl.baseZ);
@@ -210,6 +211,35 @@ export function resolveModel(model) {
   const site = (model.site || []).map((s) => ({ ...s, polygon: s.polygon.map((p) => pt(p, env)), z: E(s.z) }));
 
   return { env, params: model.params, meta: model.meta, walls, wallById, openings, floors, stairs, rooms, site, roofZ, roof: { main, cross }, wallPoint };
+}
+
+/**
+ * Spiral stair: wedge treads around a centre pole, rising counter-clockwise (seen from above) and ending in a
+ * quarter-ish landing that faces `topAngle` (degrees, 0 = east, 90 = north). Each tread carries a `poly`
+ * (plan outline) plus a bounding box so code written for straight stairs keeps working.
+ */
+function resolveSpiral(st, E) {
+  const c = [E(st.center[0]), E(st.center[1])], r = E(st.radius), rPole = E(st.pole ?? 0.15);
+  const base = E(st.baseZ), top = E(st.topZ), n = st.risers, riser = (top - base) / n;
+  const sweep = st.sweep ?? 400, land = st.landingSweep ?? 80, topA = st.topAngle ?? 90;
+  const d = (sweep - land) / (n - 1);
+  const a0 = topA - land / 2 - (n - 1) * d;
+  const wedge = (A0, A1) => {
+    const pts = [], steps = Math.max(3, Math.ceil((A1 - A0) / 8));
+    for (let k = 0; k <= steps; k++) { const a = (A0 + (A1 - A0) * k / steps) * Math.PI / 180; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
+    for (let k = steps; k >= 0; k--) { const a = (A0 + (A1 - A0) * k / steps) * Math.PI / 180; pts.push([c[0] + rPole * Math.cos(a), c[1] + rPole * Math.sin(a)]); }
+    return pts;
+  };
+  const bbox = (P) => ({ min: [Math.min(...P.map((p) => p[0])), Math.min(...P.map((p) => p[1]))], max: [Math.max(...P.map((p) => p[0])), Math.max(...P.map((p) => p[1]))] });
+  const treads = [];
+  for (let i = 0; i < n - 1; i++) {
+    const poly = wedge(a0 + i * d, a0 + (i + 1) * d);
+    treads.push({ flight: 'spiral', index: i, poly, ...bbox(poly), z: base + (i + 1) * riser, base, thick: 0.15 });
+  }
+  const lpoly = wedge(topA - land / 2, topA + land / 2);
+  treads.push({ flight: 'spiral', index: n - 1, poly: lpoly, ...bbox(lpoly), z: top, base, thick: 0.15, landing: true });
+  return { id: st.id, name: st.name, type: 'spiral', confidence: st.confidence, source: st.source, center: c, radius: r, pole: rPole,
+    base, top, riser, risers: n, treads, landings: [], flights: [] };
 }
 
 // ---------- Formatting helpers ----------

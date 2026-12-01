@@ -1,7 +1,7 @@
 {
   "schema": "home-render/property@1",
   "meta": {
-    "name": "Hillside house – main floor reconstruction (Phase 1, preliminary)",
+    "name": "Hillside house – main floor (updated to plans R5 3/05/26)",
     "units": "ft",
     "coordinateSystem": "Origin = south-west EXTERIOR corner at main-floor subfloor level. +x = east, +y = north, z = up (0 = top of main-floor subfloor). Wall 'at' values are distances along the wall centerline from its start point to the opening centre.",
     "confidenceLevels": {
@@ -15,7 +15,8 @@
       "IMG_3620": "Photo – west eave wall (24\" o.c. truss clips used for perspective fit)",
       "IMG_3621": "Photo – east glass wall / slider to deck (perspective fit, 6'x8' slider assumed)",
       "IMG_3622": "Photo – looking down the stair well to the lower-level entry",
-      "IMG_3618": "Video walkthrough (45 s). Keyframes in analysis/keyframes named kNN_tSS.S (seconds)."
+      "IMG_3618": "Video walkthrough (45 s). Keyframes in analysis/keyframes named kNN_tSS.S (seconds).",
+      "Plans R5": "High Peaks Construction preliminary drawings, Rev. 3/05/26 (A1–A13) — dimensions for reference"
     }
   },
   "params": {
@@ -26,46 +27,46 @@
       "source": "User (26 ft). Cross-check: IMG_3619 interior width measured 25.8 ft from 16\" studs (≈3% over 25.0 ft expected)"
     },
     "L": {
-      "value": 36.5,
+      "value": 40,
       "label": "Footprint length N–S (exterior)",
-      "confidence": "conflict",
-      "source": "User believes 34 ft. Great room alone measures ~25.5 ft interior; video shows a vestibule + full bath with 60\" shower behind the north partition, which needs ≥ ~9.5 ft. 36.5 ft is the smallest length consistent with both. TAPE-MEASURE REQUIRED."
+      "confidence": "confirmed",
+      "source": "Owner (slab is 26 × 40) + plans A6"
     },
     "tExt": {
-      "value": 0.5,
-      "label": "Exterior wall thickness",
-      "confidence": "inferred",
-      "source": "2x6 framing + ZIP sheathing (deep window jambs in all photos)"
+      "value": 0.4583,
+      "label": "Exterior wall framing thickness",
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (2x6 framing, 5½\")"
     },
     "tInt": {
-      "value": 0.375,
+      "value": 0.2917,
       "label": "Interior partition thickness",
-      "confidence": "inferred",
-      "source": "2x4 framing + finish"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (2x4, 3½\")"
     },
     "gD": {
-      "value": 25.5,
+      "value": 26.0833,
       "label": "Great room depth (south wall face → north partition face)",
-      "confidence": "inferred",
-      "source": "IMG_3620 truss-clip perspective fit (≥24.8 ft) and IMG_3621 slider-scaled fit (25.7 ft)"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6: 26'-1\" living/kitchen depth"
     },
     "plateH": {
-      "value": 10.4,
-      "label": "Eave wall plate height (interior)",
-      "confidence": "inferred",
-      "source": "IMG_3619 stud-scaled; matches north partition height from ladder rungs (k26)"
+      "value": 10.5625,
+      "label": "Eave / loft-floor height (interior)",
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A13: 9'-1⅛\" + 1'-5⅝\" (sloped ceiling starts at loft-floor level)"
     },
     "ridgeH": {
-      "value": 17.4,
+      "value": 18.9219,
       "label": "Vaulted ceiling peak height (interior)",
-      "confidence": "inferred",
-      "source": "IMG_3619 stud-scaled"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A13: loft floor + 8'-4 5/16\" (8:12 roof)"
     },
     "northCeilH": {
-      "value": 10.3,
-      "label": "North rooms ceiling / partition top",
-      "confidence": "inferred",
-      "source": "k26 ladder rungs (12\" o.c.) + ZIP panel seam"
+      "value": 9.0938,
+      "label": "Ceiling height under the loft (bedrooms / bath)",
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A13: 9'-1⅛\" ceiling under the loft"
     },
     "f2f": {
       "value": 9.5,
@@ -80,16 +81,16 @@
       "source": "TJI 230 I-joists visible from lower level (k06) + 3/4\" AdvanTech"
     },
     "winSill": {
-      "value": 3.1,
-      "label": "Typical window sill height",
+      "value": 2.71,
+      "label": "Sill height of the front W3 windows",
       "confidence": "inferred",
-      "source": "IMG_3619 (38\" ±2\")"
+      "source": "Plans R5 3/05/26 A12: W3 is 5'-4\" tall under the common head"
     },
     "winHead": {
-      "value": 8.2,
+      "value": 8.04,
       "label": "Typical window / door head height",
       "confidence": "inferred",
-      "source": "IMG_3619 south pairs, IMG_3621 slider head"
+      "source": "Plans R5 3/05/26 A4/A5 scaled: W5, D2, W11, W16 heads align"
     },
     "roofThk": {
       "value": 1,
@@ -116,22 +117,28 @@
       "source": "Typical; AdvanTech treads in IMG_3622"
     },
     "stairW": {
-      "value": 3,
+      "value": 3.5,
       "label": "Stair width",
       "confidence": "inferred",
-      "source": "IMG_3622 / k08"
+      "source": "Plans R5 3/05/26 A6 (scaled)"
     },
     "wellE": {
-      "value": 9.7,
+      "value": 10.0,
       "label": "Stair-well east edge at south wall (x)",
       "confidence": "inferred",
-      "source": "IMG_3619 floor edge 15.7 ft from east interior face"
+      "source": "Plans R5 3/05/26 A6: open-to-below east edge (scaled)"
     },
     "wellN": {
-      "value": 9.9,
+      "value": 13.6,
       "label": "Stair-well north edge (y)",
       "confidence": "inferred",
-      "source": "IMG_3620 floor edge 9.4 ft from SW interior corner"
+      "source": "Plans R5 3/05/26 A6: stair north edge / kitchen end (scaled)"
+    },
+    "loftThk": {
+      "value": 1.4688,
+      "label": "Loft floor structure depth",
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A13: 1'-5⅝\""
     }
   },
   "derived": {
@@ -140,18 +147,25 @@
     "yi0": "tExt",
     "yi1": "L - tExt",
     "yPart": "tExt + gD + tInt/2",
-    "cgY": "tExt + gD/2",
-    "cgHalf": "gD/2",
+    "cgY": "14.1",
+    "cgHalf": "cgY - tExt",
     "lowerZ": "-f2f",
     "landZ": "-f2f + 3*riser",
     "topFlightX0": "tExt + stairW",
     "topFlightX1": "tExt + stairW + 11*tread",
-    "northMid": "(yPart + tInt/2 + yi1)/2"
+    "northMid": "(yPart + tInt/2 + yi1)/2",
+    "e1End": "cgY + cgHalf + tExt",
+    "loftZ": "northCeilH + loftThk",
+    "xBW": "tExt + 8.9167 + 0.2292",
+    "xBE": "xBW + 0.2292 + 5.0 + 0.2292",
+    "yBath": "L - tExt - 9.0 - tInt/2",
+    "spX": "17.3",
+    "spY": "23.5"
   },
   "roof": {
     "type": "cross-gable",
-    "confidence": "inferred",
-    "note": "Main ridge runs N–S over the full length (gable ends south & north, eave on west & east-north). A cross gable over the great room produces the east glass gable; both ridges assumed equal height (valley seen at SE corner in k10). Interior ceiling of great room is vaulted (scissor trusses).",
+    "confidence": "confirmed",
+    "note": "Main ridge N–S, 8:12. East cross gable (8:12) centred on the D2 slider, spanning ~28 ft of the east wall (Plans R5 3/05/26 A4, scaled). West lean-to and front porch roofs (3:12) not yet modelled.",
     "main": {
       "axis": "y",
       "ridgeAt": "W/2",
@@ -223,7 +237,7 @@
       ],
       "end": [
         "W - tExt/2",
-        "yPart"
+        "e1End"
       ],
       "thickness": "tExt",
       "base": "lowerZ",
@@ -233,9 +247,9 @@
         "peak": "ridgeH",
         "peakAt": "cgY",
         "spanFrom": "tExt",
-        "spanTo": "tExt + gD"
+        "spanTo": "cgY + cgHalf"
       },
-      "confidence": "inferred",
+      "confidence": "confirmed",
       "source": "IMG_3621, k09–k13, k22–k24"
     },
     {
@@ -244,7 +258,7 @@
       "kind": "exterior",
       "start": [
         "W - tExt/2",
-        "yPart"
+        "e1End"
       ],
       "end": [
         "W - tExt/2",
@@ -256,7 +270,7 @@
         "type": "flat",
         "h": "plateH"
       },
-      "confidence": "speculative",
+      "confidence": "confirmed",
       "source": "Not directly filmed"
     },
     {
@@ -281,7 +295,7 @@
         "spanFrom": "tExt",
         "spanTo": "W - tExt"
       },
-      "confidence": "inferred",
+      "confidence": "confirmed",
       "source": "k26, k32 (gable + high window seen above partition)"
     },
     {
@@ -324,65 +338,65 @@
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "inferred",
-      "source": "k24, k26, k27, k32"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "part-VW",
-      "name": "Vestibule/bath west wall",
+      "name": "Bedroom 1 / bath wall",
       "kind": "interior",
       "level": "main",
       "start": [
-        "9.4",
+        "xBW",
         "yPart + tInt/2"
       ],
       "end": [
-        "9.4",
+        "xBW",
         "yi1"
       ],
-      "thickness": "tInt",
+      "thickness": "0.4583",
       "base": "0",
       "top": {
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k36 (door opening to the left of bath door)"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "part-VE",
-      "name": "Vestibule/bath east wall",
+      "name": "Bath / bedroom 2 wall",
       "kind": "interior",
       "level": "main",
       "start": [
-        "15.6",
+        "xBE",
         "yPart + tInt/2"
       ],
       "end": [
-        "15.6",
+        "xBE",
         "yi1"
       ],
-      "thickness": "tInt",
+      "thickness": "0.4583",
       "base": "0",
       "top": {
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k38 (bedroom reached to the right of bath door)"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "part-VB",
-      "name": "Vestibule / bath wall",
+      "name": "Hall / bath wall",
       "kind": "interior",
       "level": "main",
       "start": [
-        "9.4 + tInt/2",
-        "yPart + 3.9"
+        "xBW + 0.2292",
+        "yBath"
       ],
       "end": [
-        "15.6 - tInt/2",
-        "yPart + 3.9"
+        "xBE - 0.2292",
+        "yBath"
       ],
       "thickness": "tInt",
       "base": "0",
@@ -390,8 +404,8 @@
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k26 (second door frame visible through partition opening)"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (bath 9'-0\" deep)"
     },
     {
       "id": "guard-E",
@@ -458,6 +472,50 @@
       },
       "confidence": "inferred",
       "source": "Half wall at k28; drywalled stair skirt wall seen from lower level (k02)"
+    },
+    {
+      "id": "guard-L1",
+      "name": "Loft guard rail",
+      "kind": "guard",
+      "level": "loft",
+      "start": [
+        "tExt",
+        "yPart"
+      ],
+      "end": [
+        "spX - 1.5",
+        "yPart"
+      ],
+      "thickness": "0.3",
+      "base": "loftZ",
+      "top": {
+        "type": "flat",
+        "h": "loftZ + 3.0"
+      },
+      "confidence": "inferred",
+      "source": "Plans R5 3/05/26 A7, A8"
+    },
+    {
+      "id": "guard-L2",
+      "name": "Loft guard rail",
+      "kind": "guard",
+      "level": "loft",
+      "start": [
+        "spX + 1.5",
+        "yPart"
+      ],
+      "end": [
+        "W - tExt",
+        "yPart"
+      ],
+      "thickness": "0.3",
+      "base": "loftZ",
+      "top": {
+        "type": "flat",
+        "h": "loftZ + 3.0"
+      },
+      "confidence": "inferred",
+      "source": "Plans R5 3/05/26 A7, A8"
     }
   ],
   "openings": [
@@ -466,12 +524,13 @@
       "wall": "ext-S",
       "type": "window",
       "style": "casement-pair",
-      "at": "W/2 - 7.7",
+      "at": "W/2 - 8.0",
       "width": 6,
       "sill": "winSill",
       "head": "winHead",
       "confidence": "confirmed",
-      "source": "IMG_3619"
+      "source": "Plans R5 3/05/26 A12 window schedule: W3 6'-0\" × 5'-4\"; A6 positions",
+      "mark": "W3"
     },
     {
       "id": "S-w2",
@@ -483,19 +542,21 @@
       "sill": "winSill",
       "head": "winHead",
       "confidence": "confirmed",
-      "source": "IMG_3619"
+      "source": "Plans R5 3/05/26 A12 window schedule: W3 6'-0\" × 5'-4\"; A6 positions",
+      "mark": "W3"
     },
     {
       "id": "S-w3",
       "wall": "ext-S",
       "type": "window",
       "style": "casement-pair",
-      "at": "W/2 + 7.7",
+      "at": "W/2 + 8.0",
       "width": 6,
       "sill": "winSill",
       "head": "winHead",
       "confidence": "confirmed",
-      "source": "IMG_3619"
+      "source": "Plans R5 3/05/26 A12 window schedule: W3 6'-0\" × 5'-4\"; A6 positions",
+      "mark": "W3"
     },
     {
       "id": "S-g1",
@@ -509,32 +570,35 @@
       "head": 16.3,
       "shoulder": 14.9,
       "confidence": "confirmed",
-      "source": "IMG_3619"
+      "source": "IMG_3619 + Oct 2026 exterior photo: built 6' wide (plans show 10')",
+      "mark": "W4"
     },
     {
       "id": "S-d1",
       "wall": "ext-S",
       "type": "door",
       "style": "entry-half-lite",
-      "at": "W/2 - 7.7",
+      "at": 4.6,
       "width": 3,
       "sill": "lowerZ",
       "head": "lowerZ + 6.83",
       "level": "lower",
       "confidence": "confirmed",
-      "source": "IMG_3619, IMG_3622 (exterior entry door at lower level, under west pair)"
+      "source": "Plans R5 3/05/26 A6 position; Oct 2026 photo (single half-lite door)",
+      "mark": "D1"
     },
     {
       "id": "E-w1",
       "wall": "ext-E1",
       "type": "window",
       "style": "casement-pair",
-      "at": "cgY - 7.9",
-      "width": 6.5,
-      "sill": "winSill",
+      "at": "cgY - 7.47",
+      "width": 6.27,
+      "sill": 1.92,
       "head": "winHead",
       "confidence": "inferred",
-      "source": "IMG_3621 perspective fit"
+      "source": "Plans R5 3/05/26 A12 window schedule: W5 6'-3¼\" × 6'-1½\"; A4 position",
+      "mark": "W5"
     },
     {
       "id": "E-d1",
@@ -544,21 +608,23 @@
       "at": "cgY",
       "width": 6,
       "sill": 0,
-      "head": "winHead",
+      "head": 8.0,
       "confidence": "inferred",
-      "source": "IMG_3621, k23, k34 (6'x8' assumed; height check 8.3 ft)"
+      "source": "Plans R5 3/05/26 A12 window schedule: D2 6'×8' slider; A4/A6",
+      "mark": "D2"
     },
     {
       "id": "E-w2",
       "wall": "ext-E1",
       "type": "window",
       "style": "casement-pair",
-      "at": "cgY + 7.9",
-      "width": 6.5,
-      "sill": "winSill",
+      "at": "cgY + 7.47",
+      "width": 6.27,
+      "sill": 1.92,
       "head": "winHead",
       "confidence": "inferred",
-      "source": "IMG_3621, k22, k24"
+      "source": "Plans R5 3/05/26 A12 window schedule: W5; A4 position",
+      "mark": "W5"
     },
     {
       "id": "E-t1",
@@ -566,13 +632,14 @@
       "type": "window",
       "style": "fixed",
       "shape": "rake",
-      "at": "cgY - 7.9",
-      "width": 6.5,
-      "sill": 9.8,
+      "at": "cgY - 7.47",
+      "width": 6.27,
+      "sill": 8.92,
       "head": "auto",
-      "rakeGap": 0.9,
+      "rakeGap": 1.9,
       "confidence": "inferred",
-      "source": "IMG_3621 (trapezoid transom, top follows roof)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W6 6'-3¼\" rake (1'-4½\" / 5'-6 11/16\"); A4 heights scaled",
+      "mark": "W6"
     },
     {
       "id": "E-t2",
@@ -581,10 +648,11 @@
       "style": "fixed",
       "at": "cgY",
       "width": 6,
-      "sill": 9.3,
-      "head": 13.1,
+      "sill": 8.92,
+      "head": 12.92,
       "confidence": "inferred",
-      "source": "IMG_3621"
+      "source": "Plans R5 3/05/26 A12 window schedule: W7 6'×4'; A4",
+      "mark": "W7"
     },
     {
       "id": "E-t3",
@@ -592,13 +660,14 @@
       "type": "window",
       "style": "fixed",
       "shape": "rake",
-      "at": "cgY + 7.9",
-      "width": 6.5,
-      "sill": 9.8,
+      "at": "cgY + 7.47",
+      "width": 6.27,
+      "sill": 8.92,
       "head": "auto",
-      "rakeGap": 0.9,
+      "rakeGap": 1.9,
       "confidence": "inferred",
-      "source": "IMG_3621"
+      "source": "Plans R5 3/05/26 A12 window schedule: W8 6'-3¼\" rake (1'-4½\" / 5'-6 11/16\"); A4 heights scaled",
+      "mark": "W8"
     },
     {
       "id": "E-g1",
@@ -607,109 +676,116 @@
       "style": "fixed",
       "shape": "pentagon",
       "at": "cgY",
-      "width": 5,
-      "sill": 13.8,
-      "head": 16.3,
-      "shoulder": 15.2,
+      "width": 6,
+      "sill": 13.98,
+      "head": 17.37,
+      "shoulder": 15.46,
       "confidence": "speculative",
-      "source": "Glass partly visible above centre transom (IMG_3621 top edge, k09)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W9 6' pentagon; A4 heights scaled",
+      "mark": "W9"
     },
     {
       "id": "W-w1",
       "wall": "ext-W",
       "type": "window",
       "style": "casement-pair",
-      "at": "L - 6.8",
-      "width": 5.3,
-      "sill": "winSill",
+      "at": "L - 33.3",
+      "width": 6,
+      "sill": 3.58,
       "head": "winHead",
       "confidence": "inferred",
-      "source": "IMG_3620, IMG_3622, k30"
+      "source": "Plans R5 3/05/26 A12 window schedule: W16 6'×4'-5½\"; A3 (Bedroom 1)",
+      "mark": "W16"
     },
     {
       "id": "W-w2",
       "wall": "ext-W",
       "type": "window",
       "style": "casement",
-      "at": "L - 20.05",
-      "width": 2.5,
-      "sill": 4,
+      "at": "L - 19.96",
+      "width": 2.75,
+      "sill": 4.04,
       "head": "winHead",
       "confidence": "inferred",
-      "source": "IMG_3620 (sill raised – likely over kitchen counter)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W17 2'-9\"×4'; A3 (over the sink)",
+      "mark": "W17"
     },
     {
       "id": "W-w3",
       "wall": "ext-W",
       "type": "window",
-      "style": "unknown",
-      "at": "L - 6.8",
-      "width": 3,
-      "sill": "lowerZ + 3.0",
-      "head": "lowerZ + 6.8",
+      "style": "casement-pair",
+      "at": "L - 4.95",
+      "width": 4.08,
+      "sill": "lowerZ + 4.0",
+      "head": "lowerZ + 7.96",
       "level": "lower",
       "confidence": "inferred",
-      "source": "IMG_3622, IMG_3620 lower-left (size speculative)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W18 4'-1\"×3'-11½\"; A3; July 2026 photo",
+      "mark": "W18"
     },
     {
       "id": "E-w3",
       "wall": "ext-E2",
       "type": "window",
       "style": "casement-pair",
-      "at": "(L - yPart)/2",
-      "width": 5,
-      "sill": "winSill",
+      "at": "33.26 - e1End",
+      "width": 9,
+      "sill": 1.92,
       "head": "winHead",
       "confidence": "speculative",
-      "source": "k38–k40 NE room window with mountain view (wall & size assumed)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W10 9'-0\" × 6'-1½\"; A4/A6 (Bedroom 2)",
+      "mark": "W10"
     },
     {
       "id": "N-w1",
       "wall": "ext-N",
       "type": "window",
       "style": "casement-pair",
-      "at": "W - 4.7",
-      "width": 5,
-      "sill": "winSill",
+      "at": "W - 20.35",
+      "width": 6,
+      "sill": 1.92,
       "head": "winHead",
       "confidence": "speculative",
-      "source": "k42–k43 NW room window (wall & size assumed)"
+      "source": "Plans R5 3/05/26 A12 window schedule: W11 6'×6'-1½\"; A5 (Bedroom 2)",
+      "mark": "W11"
     },
     {
       "id": "N-g1",
       "wall": "ext-N",
       "type": "window",
-      "style": "double-hung",
+      "style": "casement",
       "at": "W/2",
-      "width": 2.5,
-      "sill": 11.4,
-      "head": 14.6,
+      "width": 3,
+      "sill": "loftZ + 1.14",
+      "head": "loftZ + 5.14",
       "confidence": "inferred",
-      "source": "k26, k32 (high gable window above partition; size estimated)"
+      "source": "Owner: one loft window (W13 3'×4', A12); A5 height scaled",
+      "mark": "W13"
     },
     {
       "id": "P-o1",
       "wall": "part-N",
       "type": "opening",
       "style": "cased-opening",
-      "at": "12.5 - tExt",
-      "width": 3.5,
+      "at": "(xBW + xBE)/2 - tExt",
+      "width": 4.0,
       "sill": 0,
       "head": 8.3,
       "confidence": "inferred",
-      "source": "k26, k32 (position left of centre estimated)"
+      "source": "Plans R5 3/05/26 A6 (hall opening, scaled)"
     },
     {
       "id": "VB-d1",
       "wall": "part-VB",
       "type": "door",
       "style": "interior",
-      "at": "(15.6 - 9.4 - tInt)/2",
+      "at": "(xBE - xBW - 0.4583)/2",
       "width": 2.67,
       "sill": 0,
       "head": 6.83,
-      "confidence": "speculative",
-      "source": "k26, k36"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (2868)"
     },
     {
       "id": "VW-d1",
@@ -720,8 +796,8 @@
       "width": 2.67,
       "sill": 0,
       "head": 6.83,
-      "confidence": "speculative",
-      "source": "k36"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (2868)"
     },
     {
       "id": "VE-d1",
@@ -732,8 +808,89 @@
       "width": 2.67,
       "sill": 0,
       "head": 6.83,
-      "confidence": "speculative",
-      "source": "k38"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6 (2868)"
+    },
+    {
+      "id": "S-w4",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "casement",
+      "at": 13.0,
+      "width": 4,
+      "sill": "lowerZ + 2.75",
+      "head": "lowerZ + 6.75",
+      "level": "lower",
+      "mark": "W1",
+      "source": "Plans R5 3/05/26 A12 window schedule: W1 4'×4'; A2/A6 position; Oct 2026 photo",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "S-w5",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "casement-pair",
+      "at": 21.0,
+      "width": 6,
+      "sill": "lowerZ + 2.75",
+      "head": "lowerZ + 6.75",
+      "level": "lower",
+      "mark": "W2",
+      "source": "Plans R5 3/05/26 A12 window schedule: W2 6'×4'; A2/A6 position; Oct 2026 photo",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "N-w2",
+      "wall": "ext-N",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "W - 5.2",
+      "width": 6,
+      "sill": 1.92,
+      "head": "winHead",
+      "mark": "W11",
+      "source": "Plans R5 3/05/26 A12 window schedule: W11; A5 (Bedroom 1)",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "N-w3",
+      "wall": "ext-N",
+      "type": "window",
+      "style": "casement",
+      "at": "W - 13.0",
+      "width": 3,
+      "sill": 3.9,
+      "head": 6.9,
+      "mark": "W12",
+      "source": "Plans R5 3/05/26 A12 window schedule: W12 3'×3'; A5 (bath)",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "W-w4",
+      "wall": "ext-W",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "L - 6.56",
+      "width": 6,
+      "sill": 3.58,
+      "head": "winHead",
+      "mark": "W16",
+      "source": "Plans R5 3/05/26 A12 window schedule: W16; A3 (over the stair)",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "W-d1",
+      "wall": "ext-W",
+      "type": "door",
+      "style": "slider-2-panel",
+      "at": "L - 35.0",
+      "width": 6,
+      "sill": "lowerZ",
+      "head": "lowerZ + 6.7",
+      "level": "lower",
+      "mark": "—",
+      "confidence": "inferred",
+      "source": "Plans R5 3/05/26 A3/A6: 6' two-panel door (style assumed)"
     }
   ],
   "floors": [
@@ -817,6 +974,33 @@
       "holes": [],
       "confidence": "speculative",
       "source": "Assumed same footprint as main floor"
+    },
+    {
+      "id": "floor-loft",
+      "level": "loft",
+      "z": "loftZ",
+      "thickness": "loftThk",
+      "outline": [
+        [
+          "tExt",
+          "yPart - tInt/2"
+        ],
+        [
+          "W - tExt",
+          "yPart - tInt/2"
+        ],
+        [
+          "W - tExt",
+          "yi1"
+        ],
+        [
+          "tExt",
+          "yi1"
+        ]
+      ],
+      "holes": [],
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A7 (loft over the bedrooms and bath), A13"
     }
   ],
   "stairs": [
@@ -878,12 +1062,30 @@
           "z": "landZ"
         }
       ]
+    },
+    {
+      "id": "stair-spiral",
+      "name": "Spiral stair to loft",
+      "type": "spiral",
+      "center": [
+        "spX",
+        "spY"
+      ],
+      "radius": 2.75,
+      "risers": 15,
+      "baseZ": "0",
+      "topZ": "loftZ",
+      "topAngle": 90,
+      "sweep": 400,
+      "landingSweep": 80,
+      "confidence": "inferred",
+      "source": "Plans R5 3/05/26 A6/A7 (position and ~5'-6\" diameter scaled; tread count assumed)"
     }
   ],
   "rooms": [
     {
       "id": "great",
-      "name": "Great room (living / dining / kitchen)",
+      "name": "Great room (living / kitchen)",
       "level": "main",
       "polygon": [
         [
@@ -906,56 +1108,57 @@
       "ceiling": {
         "type": "vault"
       },
-      "confidence": "inferred",
-      "note": "Kitchen run probable along west wall between stair well and partition: cabinet blocking at counter/upper heights, raised-sill window and drain/vent stub-outs (IMG_3620)."
+      "confidence": "confirmed",
+      "note": "Kitchen along the west wall north of the stair, island, living area to the east (plans A6)."
     },
     {
       "id": "vest",
-      "name": "Vestibule",
+      "name": "Hall",
       "level": "main",
       "polygon": [
         [
-          "9.4 + tInt/2",
+          "xBW + 0.2292",
           "yPart + tInt/2"
         ],
         [
-          "15.6 - tInt/2",
+          "xBE - 0.2292",
           "yPart + tInt/2"
         ],
         [
-          "15.6 - tInt/2",
-          "yPart + 3.9 - tInt/2"
+          "xBE - 0.2292",
+          "yBath - tInt/2"
         ],
         [
-          "9.4 + tInt/2",
-          "yPart + 3.9 - tInt/2"
+          "xBW + 0.2292",
+          "yBath - tInt/2"
         ]
       ],
       "ceiling": {
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "bath",
-      "name": "Bathroom (60\" one-piece shower on north wall)",
+      "name": "Bathroom",
       "level": "main",
       "polygon": [
         [
-          "9.4 + tInt/2",
-          "yPart + 3.9 + tInt/2"
+          "xBW + 0.2292",
+          "yBath + tInt/2"
         ],
         [
-          "15.6 - tInt/2",
-          "yPart + 3.9 + tInt/2"
+          "xBE - 0.2292",
+          "yBath + tInt/2"
         ],
         [
-          "15.6 - tInt/2",
+          "xBE - 0.2292",
           "yi1"
         ],
         [
-          "9.4 + tInt/2",
+          "xBW + 0.2292",
           "yi1"
         ]
       ],
@@ -963,12 +1166,12 @@
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k36, k41 (shower against insulated exterior wall; toilet flange in front-left)"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "roomW",
-      "name": "Room NW",
+      "name": "Bedroom 1",
       "level": "main",
       "polygon": [
         [
@@ -976,11 +1179,11 @@
           "yPart + tInt/2"
         ],
         [
-          "9.4 - tInt/2",
+          "xBW - 0.2292",
           "yPart + tInt/2"
         ],
         [
-          "9.4 - tInt/2",
+          "xBW - 0.2292",
           "yi1"
         ],
         [
@@ -992,16 +1195,16 @@
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k42–k44"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "roomE",
-      "name": "Room NE",
+      "name": "Bedroom 2",
       "level": "main",
       "polygon": [
         [
-          "15.6 + tInt/2",
+          "xBE + 0.2292",
           "yPart + tInt/2"
         ],
         [
@@ -1013,7 +1216,7 @@
           "yi1"
         ],
         [
-          "15.6 + tInt/2",
+          "xBE + 0.2292",
           "yi1"
         ]
       ],
@@ -1021,8 +1224,8 @@
         "type": "flat",
         "h": "northCeilH"
       },
-      "confidence": "speculative",
-      "source": "k38–k40"
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A6"
     },
     {
       "id": "entry",
@@ -1057,24 +1260,24 @@
       "polygon": [
         [
           "W",
-          "3"
+          "0"
         ],
         [
-          "W + 10",
-          "3"
+          "W + 8",
+          "0"
         ],
         [
-          "W + 10",
-          "24"
+          "W + 8",
+          "L"
         ],
         [
           "W",
-          "24"
+          "L"
         ]
       ],
       "z": "0",
-      "confidence": "speculative",
-      "source": "Deck surface visible through slider (IMG_3621, k23, k34); extent unknown"
+      "confidence": "confirmed",
+      "source": "Owner (8 ft) + plans A6 (full length)"
     }
   ],
   "materials": {
@@ -1099,10 +1302,10 @@
       "name": "Kitchen base run",
       "level": "main",
       "x": 1.54,
-      "y": 17.46,
+      "y": 19.1,
       "z": 0,
       "rot": 90,
-      "w": 12.92,
+      "w": 10.7,
       "d": 2.08,
       "h": 3
     },
@@ -1112,10 +1315,10 @@
       "name": "Upper cabinets",
       "level": "main",
       "x": 1.05,
-      "y": 14.8,
+      "y": 16.1,
       "z": 4.5,
       "rot": 90,
-      "w": 7.6,
+      "w": 4.75,
       "d": 1.1,
       "h": 2.5
     },
@@ -1125,7 +1328,7 @@
       "name": "Refrigerator (ice-maker line on partition)",
       "level": "main",
       "x": 9.05,
-      "y": 24.75,
+      "y": 25.25,
       "z": 0,
       "rot": 0,
       "w": 3,
@@ -1138,7 +1341,7 @@
       "name": "Range / cooktop",
       "level": "main",
       "x": 6.25,
-      "y": 24.95,
+      "y": 25.45,
       "z": 0,
       "rot": 0,
       "w": 2.5,
@@ -1151,7 +1354,7 @@
       "name": "Base cabinets (north return)",
       "level": "main",
       "x": 2.75,
-      "y": 24.96,
+      "y": 25.46,
       "z": 0,
       "rot": 0,
       "w": 4.5,
@@ -1163,8 +1366,8 @@
       "type": "island",
       "name": "Kitchen island",
       "level": "main",
-      "x": 7.83,
-      "y": 17.5,
+      "x": 7.6,
+      "y": 18.9,
       "z": 0,
       "rot": 90,
       "w": 6,
@@ -1177,7 +1380,7 @@
       "name": "Counter stool",
       "level": "main",
       "x": 10.4,
-      "y": 15.5,
+      "y": 16.9,
       "z": 0,
       "rot": 90,
       "w": 1.4,
@@ -1190,7 +1393,7 @@
       "name": "Counter stool",
       "level": "main",
       "x": 10.4,
-      "y": 17.5,
+      "y": 18.9,
       "z": 0,
       "rot": 90,
       "w": 1.4,
@@ -1203,7 +1406,7 @@
       "name": "Counter stool",
       "level": "main",
       "x": 10.4,
-      "y": 19.5,
+      "y": 20.9,
       "z": 0,
       "rot": 90,
       "w": 1.4,
@@ -1216,7 +1419,7 @@
       "name": "Dining table",
       "level": "main",
       "x": 17.5,
-      "y": 21,
+      "y": 17.3,
       "z": 0,
       "rot": 0,
       "w": 6,
@@ -1229,7 +1432,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 15.5,
-      "y": 23.2,
+      "y": 19.5,
       "z": 0,
       "rot": 0,
       "w": 1.6,
@@ -1242,7 +1445,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 17.5,
-      "y": 23.2,
+      "y": 19.5,
       "z": 0,
       "rot": 0,
       "w": 1.6,
@@ -1255,7 +1458,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 19.5,
-      "y": 23.2,
+      "y": 19.5,
       "z": 0,
       "rot": 0,
       "w": 1.6,
@@ -1268,7 +1471,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 15.5,
-      "y": 18.8,
+      "y": 15.1,
       "z": 0,
       "rot": 180,
       "w": 1.6,
@@ -1281,7 +1484,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 17.5,
-      "y": 18.8,
+      "y": 15.1,
       "z": 0,
       "rot": 180,
       "w": 1.6,
@@ -1294,7 +1497,7 @@
       "name": "Dining chair",
       "level": "main",
       "x": 19.5,
-      "y": 18.8,
+      "y": 15.1,
       "z": 0,
       "rot": 180,
       "w": 1.6,
@@ -1307,7 +1510,7 @@
       "name": "Area rug",
       "level": "main",
       "x": 19.5,
-      "y": 8,
+      "y": 6.5,
       "z": 0,
       "rot": 90,
       "w": 8,
@@ -1320,7 +1523,7 @@
       "name": "Sofa",
       "level": "main",
       "x": 19.5,
-      "y": 12.3,
+      "y": 10.8,
       "z": 0,
       "rot": 0,
       "w": 7,
@@ -1333,7 +1536,7 @@
       "name": "Coffee table",
       "level": "main",
       "x": 19.5,
-      "y": 9,
+      "y": 7.5,
       "z": 0,
       "rot": 0,
       "w": 4,
@@ -1358,8 +1561,8 @@
       "type": "bedQueen",
       "name": "Queen bed",
       "level": "main",
-      "x": 20.65,
-      "y": 32.5,
+      "x": 20.4,
+      "y": 36.0,
       "z": 0,
       "rot": 0,
       "w": 5.25,
@@ -1372,7 +1575,7 @@
       "name": "Nightstand",
       "level": "main",
       "x": 16.95,
-      "y": 35.2,
+      "y": 38.7,
       "z": 0,
       "rot": 0,
       "w": 1.8,
@@ -1385,7 +1588,7 @@
       "name": "Nightstand",
       "level": "main",
       "x": 24.35,
-      "y": 35.2,
+      "y": 38.7,
       "z": 0,
       "rot": 0,
       "w": 1.8,
@@ -1398,7 +1601,7 @@
       "name": "Full bed",
       "level": "main",
       "x": 4.85,
-      "y": 32.7,
+      "y": 36.2,
       "z": 0,
       "rot": 0,
       "w": 4.6,
@@ -1411,7 +1614,7 @@
       "name": "Nightstand",
       "level": "main",
       "x": 1.55,
-      "y": 35.2,
+      "y": 38.7,
       "z": 0,
       "rot": 0,
       "w": 1.8,
@@ -1423,8 +1626,8 @@
       "type": "showerUnit",
       "name": "Shower (one-piece)",
       "level": "main",
-      "x": 12.5,
-      "y": 34.6,
+      "x": 12.33,
+      "y": 38.14,
       "z": 0,
       "rot": 0,
       "w": 5,
@@ -1436,8 +1639,8 @@
       "type": "toilet",
       "name": "Toilet",
       "level": "main",
-      "x": 10.8,
-      "y": 31.6,
+      "x": 10.83,
+      "y": 35.6,
       "z": 0,
       "rot": 90,
       "w": 1.6,
@@ -1449,8 +1652,8 @@
       "type": "vanity",
       "name": "Vanity",
       "level": "main",
-      "x": 14.5,
-      "y": 31.6,
+      "x": 13.93,
+      "y": 34.0,
       "z": 0,
       "rot": -90,
       "w": 3,
@@ -1578,7 +1781,7 @@
       "tilt": 0,
       "aim": 0,
       "x": 3.2,
-      "y": 13,
+      "y": 15.0,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1601,7 +1804,7 @@
       "tilt": 0,
       "aim": 0,
       "x": 3.2,
-      "y": 17,
+      "y": 18.5,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1624,7 +1827,7 @@
       "tilt": 0,
       "aim": 0,
       "x": 3.2,
-      "y": 21,
+      "y": 22.0,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1647,7 +1850,7 @@
       "tilt": 0,
       "aim": 0,
       "x": 6.25,
-      "y": 23.4,
+      "y": 23.9,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1667,8 +1870,8 @@
       "lumens": 600,
       "cct": 2700,
       "bottom": 6,
-      "x": 7.83,
-      "y": 15.5,
+      "x": 7.6,
+      "y": 16.9,
       "z": 0,
       "rot": 0,
       "w": 1.1,
@@ -1688,8 +1891,8 @@
       "lumens": 600,
       "cct": 2700,
       "bottom": 6,
-      "x": 7.83,
-      "y": 17.5,
+      "x": 7.6,
+      "y": 18.9,
       "z": 0,
       "rot": 0,
       "w": 1.1,
@@ -1709,8 +1912,8 @@
       "lumens": 600,
       "cct": 2700,
       "bottom": 6,
-      "x": 7.83,
-      "y": 19.5,
+      "x": 7.6,
+      "y": 20.9,
       "z": 0,
       "rot": 0,
       "w": 1.1,
@@ -1730,10 +1933,10 @@
       "lumens": 1100,
       "cct": 3000,
       "x": 1.45,
-      "y": 14.8,
+      "y": 16.1,
       "z": 4.45,
       "rot": 90,
-      "w": 7.4,
+      "w": 4.6,
       "d": 0.1,
       "h": 0.05
     },
@@ -1751,7 +1954,7 @@
       "cct": 2700,
       "bottom": 5.5,
       "x": 17.5,
-      "y": 21,
+      "y": 17.3,
       "z": 0,
       "rot": 0,
       "w": 4,
@@ -1791,7 +1994,7 @@
       "lumens": 500,
       "cct": 2700,
       "x": 16.95,
-      "y": 35.2,
+      "y": 38.7,
       "z": 2.1,
       "rot": 0,
       "w": 1.15,
@@ -1811,7 +2014,7 @@
       "lumens": 500,
       "cct": 2700,
       "x": 24.35,
-      "y": 35.2,
+      "y": 38.7,
       "z": 2.1,
       "rot": 0,
       "w": 1.15,
@@ -1831,7 +2034,7 @@
       "lumens": 500,
       "cct": 2700,
       "x": 1.55,
-      "y": 35.2,
+      "y": 38.7,
       "z": 2.1,
       "rot": 0,
       "w": 1.15,
@@ -1852,7 +2055,7 @@
       "cct": 2700,
       "height": 6,
       "wall": "ext-W",
-      "at": 33.5,
+      "at": 37.0,
       "side": 1,
       "x": 0.5,
       "y": 3,
@@ -1876,7 +2079,7 @@
       "cct": 2700,
       "height": 9,
       "wall": "ext-W",
-      "at": 28.1,
+      "at": 31.6,
       "side": 1,
       "x": 0.5,
       "y": 8.4,
@@ -1900,10 +2103,10 @@
       "cct": 3000,
       "height": 6.75,
       "wall": "part-VE",
-      "at": 5.225,
+      "at": 7.17,
       "side": 1,
       "x": 15.4,
-      "y": 31.6,
+      "y": 34.0,
       "z": 0,
       "rot": 0,
       "w": 2.5,
@@ -1925,8 +2128,8 @@
       "beam": 60,
       "tilt": 0,
       "aim": 0,
-      "x": 12.5,
-      "y": 32,
+      "x": 12.33,
+      "y": 34.0,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1948,8 +2151,8 @@
       "beam": 60,
       "tilt": 0,
       "aim": 0,
-      "x": 12.5,
-      "y": 34.6,
+      "x": 12.33,
+      "y": 38.1,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1971,8 +2174,8 @@
       "beam": 60,
       "tilt": 0,
       "aim": 0,
-      "x": 12.5,
-      "y": 28.3,
+      "x": 12.33,
+      "y": 28.5,
       "z": 0,
       "rot": 0,
       "w": 0.42,
@@ -1991,8 +2194,8 @@
       "lamps": 1,
       "lumens": 1400,
       "cct": 3000,
-      "x": 20.65,
-      "y": 30,
+      "x": 20.4,
+      "y": 33.2,
       "z": 0,
       "rot": 0,
       "w": 1.25,
@@ -2011,8 +2214,8 @@
       "lamps": 1,
       "lumens": 1400,
       "cct": 3000,
-      "x": 4.85,
-      "y": 30,
+      "x": 4.9,
+      "y": 33.2,
       "z": 0,
       "rot": 0,
       "w": 1.25,
@@ -2177,7 +2380,7 @@
       "device": "Dimmer",
       "controls": "g-roomne",
       "wall": "part-VE",
-      "at": 3.7,
+      "at": 2.9,
       "side": -1,
       "x": 0,
       "y": 0,
@@ -2201,7 +2404,7 @@
       "device": "Dimmer",
       "controls": "g-roomnw",
       "wall": "part-VW",
-      "at": 3.7,
+      "at": 2.9,
       "side": 1,
       "x": 0,
       "y": 0,
@@ -2225,7 +2428,7 @@
       "device": "Dimmer",
       "controls": "g-bath",
       "wall": "part-VE",
-      "at": 3.9,
+      "at": 3.1,
       "side": 1,
       "x": 0,
       "y": 0,
@@ -2248,7 +2451,7 @@
       "height": 3.5,
       "device": "GFCI 20A",
       "wall": "ext-W",
-      "at": 23.5,
+      "at": 25.5,
       "side": 1,
       "x": 0,
       "y": 0,
@@ -2271,7 +2474,7 @@
       "height": 3.5,
       "device": "GFCI 20A",
       "wall": "ext-W",
-      "at": 18.5,
+      "at": 22.0,
       "side": 1,
       "x": 0,
       "y": 0,
@@ -2294,7 +2497,7 @@
       "height": 3.5,
       "device": "GFCI 20A",
       "wall": "ext-W",
-      "at": 14.3,
+      "at": 17.0,
       "side": 1,
       "x": 0,
       "y": 0,
@@ -2478,7 +2681,7 @@
       "height": 3.5,
       "device": "GFCI 20A",
       "wall": "part-VE",
-      "at": 6.4,
+      "at": 7.6,
       "side": 1,
       "x": 0,
       "y": 0,

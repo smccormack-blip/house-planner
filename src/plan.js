@@ -62,6 +62,17 @@ export function generatePlanSVG(R, opts = {}) {
 
   // ---- Stairs ----
   for (const st of R.stairs) {
+    if (st.type === 'spiral') {
+      // only the part of the spiral below the cut line, plus its outline and the pole
+      for (const t of st.treads) {
+        if (t.z > CUT + 0.6) continue;
+        push(`<polygon points="${t.poly.map(P).join(' ')}" fill="#f7f4ee" stroke="#5b6672" stroke-width="0.9"/>`);
+      }
+      push(`<circle cx="${X(st.center[0]).toFixed(1)}" cy="${Y(st.center[1]).toFixed(1)}" r="${(st.radius * S).toFixed(1)}" fill="none" stroke="#5b6672" stroke-width="0.9" stroke-dasharray="5 3"/>`);
+      push(`<circle cx="${X(st.center[0]).toFixed(1)}" cy="${Y(st.center[1]).toFixed(1)}" r="${Math.max(2, st.pole * S).toFixed(1)}" fill="#5b6672"/>`);
+      push(text(X(st.center[0]), Y(st.center[1] - st.radius) + 13, `UP TO LOFT · ${st.risers} R`, 10, '#1d2530', 'middle', 600));
+      continue;
+    }
     for (const t of st.treads) {
       push(`<rect x="${X(t.min[0]).toFixed(1)}" y="${Y(t.max[1]).toFixed(1)}" width="${((t.max[0] - t.min[0]) * S).toFixed(1)}" height="${((t.max[1] - t.min[1]) * S).toFixed(1)}" fill="#f7f4ee" stroke="#5b6672" stroke-width="0.9"/>`);
     }
@@ -82,6 +93,7 @@ export function generatePlanSVG(R, opts = {}) {
   // ---- Walls with openings ----
   const CUT = 4.5; // plan cut height above main floor
   for (const w of R.walls) {
+    if (w.base > CUT) continue; // e.g. the loft guard, entirely above this plan's cut line
     const st = cs(w.confidence);
     const relevant = w.openings.filter((o) => o.level === 'main' && o.z0 < CUT && o.z1 > 0.01 && !(w.kind === 'guard'));
     const gaps = relevant.map((o) => [Math.max(0, o.s0), Math.min(w.len, o.s1)]).sort((a, b) => a[0] - b[0]);

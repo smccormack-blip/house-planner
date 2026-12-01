@@ -12,7 +12,7 @@ import { fcColor } from '@hp/src/lighting.js';
 
 const PARAM_GROUPS = [
   ['Footprint', ['W', 'L', 'gD', 'tExt', 'tInt']],
-  ['Heights', ['plateH', 'ridgeH', 'northCeilH', 'winSill', 'winHead']],
+  ['Heights', ['plateH', 'ridgeH', 'northCeilH', 'loftThk', 'winSill', 'winHead']],
   ['Levels & stair', ['f2f', 'floorThk', 'riser', 'tread', 'stairW', 'wellE', 'wellN']],
   ['Roof', ['roofThk', 'overhang']],
 ];
@@ -203,7 +203,7 @@ export class UI {
   _inspect(pane) {
     const sel = this.viewer.selection;
     if (!sel) return this._overview(pane);
-    ({ multi: () => this._multiPanel(pane, sel.ids), object: () => this._objectPanel(pane, sel.id), wall: () => this._wallPanel(pane, sel.id), opening: () => this._openingPanel(pane, sel.id), room: () => this._roomPanel(pane, sel.id), stair: () => this._stairPanel(pane), surface: () => this._surfacePanel(pane, sel.id) })[sel.kind]?.();
+    ({ multi: () => this._multiPanel(pane, sel.ids), object: () => this._objectPanel(pane, sel.id), wall: () => this._wallPanel(pane, sel.id), opening: () => this._openingPanel(pane, sel.id), room: () => this._roomPanel(pane, sel.id), stair: () => this._stairPanel(pane, sel.id), surface: () => this._surfacePanel(pane, sel.id) })[sel.kind]?.();
   }
 
   _overview(pane) {
@@ -398,8 +398,16 @@ export class UI {
     const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Room sizes follow the Dimensions parameters (footprint, great-room depth, wall thicknesses).'; pane.appendChild(p);
   }
 
-  _stairPanel(pane) {
-    const env = this.store.resolved.env, st = this.store.resolved.stairs[0];
+  _stairPanel(pane, id) {
+    const env = this.store.resolved.env, st = this.store.resolved.stairs.find((x) => x.id === id) || this.store.resolved.stairs[0];
+    if (st.type === 'spiral') {
+      pane.innerHTML = `<h3>${esc(st.name)}</h3><div class="sub"><span class="badge ${st.confidence}">${st.confidence}</span></div><div data-g="f"></div><div class="note">${esc(st.source || '')}</div>`;
+      const f = pane.querySelector('[data-g=f]');
+      this._field(f, { label: 'Diameter', raw: st.radius * 2, readOnly: true });
+      this._field(f, { label: 'Risers', raw: String(st.risers), kind: 'text', readOnly: true });
+      this._field(f, { label: 'Riser height', raw: st.riser, readOnly: true });
+      return;
+    }
     pane.innerHTML = `<h3>${esc(st.name)}</h3><div class="sub"><span class="badge ${st.confidence}">${st.confidence}</span></div><div data-g="f"></div><div class="note">${esc(st.source)}</div>
       <p class="hint">Stair geometry is driven by the riser, tread, width and floor-to-floor parameters in the Dimensions tab.</p>`;
     const f = pane.querySelector('[data-g=f]');

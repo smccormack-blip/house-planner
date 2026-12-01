@@ -136,10 +136,11 @@ export function buildScene(R, opts = {}) {
     const geo = new THREE.ExtrudeGeometry(sh, { depth: f.thickness, bevelEnabled: false });
     geo.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, f.z - f.thickness, 0, -1, 0, 0, 0, 0, 0, 1));
     geo.computeVertexNormals();
-    const room = f.level === 'main' ? 'great' : 'entry';
+    const room = f.level === 'lower' ? 'entry' : 'great';
+    const grp = f.level === 'lower' ? 'lowerLevel' : 'mainFloor'; // the loft deck travels with the main floor
     // single-material meshes only (the path tracer mis-assigns multi-material meshes)
-    G(f.level === 'main' ? 'mainFloor' : 'lowerLevel').add(tag(new THREE.Mesh(keepGroup(geo, 0), M.floor(room)), { kind: 'floor', id: f.id, confidence: f.confidence }));
-    G(f.level === 'main' ? 'mainFloor' : 'lowerLevel').add(tag(new THREE.Mesh(keepGroup(geo, 1), M.trim), { kind: 'floor', id: f.id, confidence: f.confidence }));
+    G(grp).add(tag(new THREE.Mesh(keepGroup(geo, 0), M.floor(room)), { kind: 'floor', id: f.id, confidence: f.confidence }));
+    G(grp).add(tag(new THREE.Mesh(keepGroup(geo, 1), M.trim), { kind: 'floor', id: f.id, confidence: f.confidence }));
     if (f.level === 'main') {
       // drywall ceiling for the level below (under the main-floor structure)
       const cg = new THREE.ShapeGeometry(sh); cg.rotateX(-Math.PI / 2); flipFaces(cg); cg.translate(0, f.z - f.thickness - 0.005, 0);
@@ -163,6 +164,7 @@ export function buildScene(R, opts = {}) {
         G('stairs').add(tag(m, { kind: 'stair', id: st.id, confidence: st.confidence }));
       }
     };
+    if (st.type === 'spiral') { buildSpiral(st, G, tag, M); continue; }
     for (const t of st.treads) add(t.min, t.max, t.base, t.z);
     for (const l of st.landings) add(l.min, l.max, env.lowerZ, l.z);
   }
@@ -231,6 +233,33 @@ function buildOpeningDetail(parent, w, o, interiorSides, M) {
       const apron = boxUV(new THREE.BoxGeometry(o.width + casW * 2, 0.3, 0.05)); const am = new THREE.Mesh(apron, M.trim);
       am.position.set(o.at, o.z0 - 0.08 - 0.15, side === 'A' ? -0.025 : t + 0.025); parent.add(am);
     }
+  }
+}
+
+// ------------------------------------------------------------------ spiral stair: wedge treads on a steel pole
+function buildSpiral(st, G, tag, M) {
+  const steel = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.45, metalness: 0.6 });
+  for (const t of st.treads) {
+    const shape = new THREE.Shape(t.poly.map(([x, y]) => new THREE.Vector2(x, y)));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: t.thick, bevelEnabled: false });
+    g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, t.z - t.thick, 0, -1, 0, 0, 0, 0, 0, 1));
+    g.computeVertexNormals();
+    for (const [idx, mat] of [[0, M.stair], [1, M.trim]]) G('stairs').add(tag(new THREE.Mesh(keepGroup(g, idx), mat), { kind: 'stair', id: st.id, confidence: st.confidence }));
+  }
+  const h = st.top - st.base + 3.0;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(st.pole, st.pole, h, 20), steel);
+  pole.position.copy(toThree(st.center[0], st.center[1], st.base + h / 2));
+  G('stairs').add(tag(pole, { kind: 'stair', id: st.id, confidence: st.confidence }));
+  // helical handrail along the outer edge
+  const pts = [];
+  for (const t of st.treads) {
+    if (t.landing) continue;
+    const m = t.poly[Math.floor(t.poly.length / 4)];
+    pts.push(toThree(m[0], m[1], t.z + 3.0));
+  }
+  if (pts.length > 2) {
+    const rail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 6, 0.05, 8), steel);
+    G('stairs').add(tag(rail, { kind: 'stair', id: st.id, confidence: st.confidence }, true, false));
   }
 }
 

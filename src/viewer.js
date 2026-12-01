@@ -705,7 +705,7 @@ export class Viewer extends EventTarget {
       for (const w of R.walls) {
         const isGuard = w.kind === 'guard';
         const maxTop = Math.max(...w.breaks.map((s) => w.topAt(s)));
-        if (isGuard) { if (lvl !== 'main') continue; }
+        if (isGuard) { if (lvl !== 'main' || w.base > cut) continue; }
         else if (!(w.base <= cut && maxTop >= cut) || (w.level === 'main' && lvl === 'lower')) continue;
         const ops = w.openings.filter((o) => o.z0 < cut && o.z1 > cut - 0.01 && !isGuard);
         const gaps = ops.map((o) => [Math.max(0, o.s0), Math.min(w.len, o.s1)]).sort((a, b) => a[0] - b[0]);
@@ -722,8 +722,9 @@ export class Viewer extends EventTarget {
         for (const t of [...st.treads, ...st.landings]) {
           if (lvl === 'main' ? t.z < lz - 8.0 : t.z > cut) continue;
           const y = Math.min(t.z, cut) + 0.03;
-          const c = [[t.min[0], t.min[1]], [t.max[0], t.min[1]], [t.max[0], t.max[1]], [t.min[0], t.max[1]]].map(([x, yy]) => new THREE.Vector3(x, y, -yy));
-          for (let i = 0; i < 4; i++) pts.push(c[i], c[(i + 1) % 4]);
+          const ring = t.poly || [[t.min[0], t.min[1]], [t.max[0], t.min[1]], [t.max[0], t.max[1]], [t.min[0], t.max[1]]];
+          const c = ring.map(([x, yy]) => new THREE.Vector3(x, y, -yy));
+          for (let i = 0; i < c.length; i++) pts.push(c[i], c[(i + 1) % c.length]);
         }
       }
       const tl = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5b6672 }));
