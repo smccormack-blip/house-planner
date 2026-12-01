@@ -60,6 +60,7 @@ export class UI {
     this._initTouchWalk();
     store.subscribe((e) => { this.renderAll(); if (e.type !== 'commit') this.toast(`${e.type === 'undo' ? 'Undid' : 'Redid'}: ${e.label}`); });
     for (const ev of ['selection', 'mode', 'tool', 'toggles', 'gizmo']) viewer.addEventListener(ev, () => this.renderAll());
+    viewer.addEventListener('perf', (e) => this.toast(e.detail.message));
     viewer.addEventListener('measure', () => { if (this.tab === 'measure') this.renderPanel(); this.renderStatus(); });
     viewer.addEventListener('cursor', (e) => { this.cursor = e.detail; this.renderStatus(); });
     viewer.addEventListener('objectmoving', (e) => this._liveObject(e.detail));

@@ -47,7 +47,16 @@ export class Viewer extends EventTarget {
     this.env = { preset: 'day', hour: 12.5, date: new Date() };
     this.lightLevels = { enabled: false, plane: 2.5, result: null };
     this.fixtureShadows = true;
-    this.quality = new URLSearchParams(location.search).get('quality') || (this.isPhone ? 'phone' : 'high');
+    // Render quality: ?quality= in the URL > the user's saved choice > detected GPU class.
+    //   high     — ambient occlusion, bloom, SMAA, all fixture lights + shadows
+    //   standard — no post-processing
+    //   low      — for integrated / older GPUs: few real-time lights, no fixture shadows, cheaper sun shadow
+    this.gpu = detectGPU();
+    const savedQ = (() => { try { return localStorage.getItem('hp.quality'); } catch { return null; } })();
+    this.qualityChosen = !!(new URLSearchParams(location.search).get('quality') || savedQ);
+    this.quality = new URLSearchParams(location.search).get('quality') || savedQ || (this.isPhone ? 'phone' : this.gpu.tier);
+    this.perf = { ema: 16, slowSince: 0, fastSince: 0, scale: 1, startedAt: performance.now(), downgraded: false };
+    this._wake = performance.now();
     this.fly = false; this.flySpeed = 9;
     this.lightView = 'off';          // 'off' | 'surfaces' (3D false-colour illuminance)
     this.photo = { active: false, pt: null, samples: 0, preparing: false, done: false, denoise: true, quality: (() => { try { return localStorage.getItem('hp.photoQuality') || 'good'; } catch { return 'good'; } })() };
@@ -83,10 +92,12 @@ export class Viewer extends EventTarget {
 
   // ---------------------------------------------------------------- setup
   _initRenderer() {
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(Math.min(devicePixelRatio, this.touch ? 1.5 : 2));
+    const low = this.quality === 'low';
+    // MSAA can only be chosen when the context is created; Low skips it (High adds SMAA on top anyway).
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: !low, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(this._basePixelRatio());
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.NeutralToneMapping; // Khronos PBR Neutral: faithful colour & material tones (AgX greyed the wood and paint)
     r.toneMappingExposure = 1.0;
     r.shadowMap.autoUpdate = false; // the house is static: re-render shadow maps only when something changes
@@ -106,7 +117,7 @@ export class Viewer extends EventTarget {
     s.add(this.hemi);
     const sun = this.sun = new THREE.DirectionalLight(0xfff6e8, 2.2);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.setScalar(this.quality === 'low' ? 2048 : 4096);
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
     Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 20, far: 160 });
     s.add(sun, sun.target);
@@ -183,10 +194,61 @@ export class Viewer extends EventTarget {
     this.composer.addPass(new OutputPass()); this.composer.addPass(this.smaa);
   }
 
-  setQuality(q) { this.quality = q; this._resize(); this._emit('toggles'); }
+  /** Switch render quality. `remember` saves it as the user's choice (stops auto-detection overriding it). */
+  setQuality(q, { remember = true } = {}) {
+    if (remember) { this.qualityChosen = true; try { localStorage.setItem('hp.quality', q); } catch { /* ignore */ } }
+    const was = this.quality; this.quality = q;
+    const low = q === 'low', r = this.renderer;
+    r.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    const size = low ? 2048 : 4096;
+    if (this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.setScalar(size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    this.perf.scale = 1; r.setPixelRatio(this._basePixelRatio());
+    this._assignFixtureShadows();
+    this._applyEnvironment();
+    this._resize(); this._shadowsDirty(); this._wake = performance.now();
+    if ((was === 'low') !== low) this.scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((mt) => { mt.needsUpdate = true; }); });
+    this._emit('toggles');
+  }
+
+  /** Device pixel ratio cap for the current tier, times the adaptive-resolution scale. */
+  _basePixelRatio() {
+    const cap = this.quality === 'low' ? 1 : (this.touch ? 1.5 : 2);
+    return Math.max(0.5, Math.min(devicePixelRatio || 1, cap) * (this.perf?.scale ?? 1));
+  }
+
+  /**
+   * Adaptive resolution + safety net. Uses the real frame interval: when the GPU can't keep up it grows.
+   * Sustained slow frames → render at a lower resolution (down to 60 %); if still slow at the floor and the
+   * user never picked a quality, drop one tier (High → Standard → Low) and say so.
+   */
+  _adaptPerf(dtRaw, now) {
+    const P = this.perf;
+    if (this.photo.active || this.photo.preparing || document.visibilityState !== 'visible' || dtRaw > 0.5) { P.slowSince = P.fastSince = 0; return; }
+    P.ema += (dtRaw * 1000 - P.ema) * 0.08;
+    if (now - P.startedAt < 2500) return; // shaders are still compiling at startup
+    const minScale = this.quality === 'low' ? 0.6 : 0.75;
+    if (P.ema > 42) { // under ~24 fps
+      P.fastSince = 0; P.slowSince ||= now;
+      if (now - P.slowSince > 1200) {
+        P.slowSince = now;
+        if (P.scale > minScale + 1e-3) { P.scale = Math.max(minScale, P.scale * 0.85); this.renderer.setPixelRatio(this._basePixelRatio()); this._resize(); }
+        else if (!this.qualityChosen && this.quality !== 'low' && this.quality !== 'phone') {
+          const next = this.quality === 'high' ? 'standard' : 'low';
+          this.setQuality(next, { remember: false }); P.downgraded = true;
+          this._emit('perf', { message: `Graphics were struggling, so render quality was lowered to ${next === 'low' ? 'Low' : 'Standard'}. Change it under Finishes → Render quality.` });
+        }
+      }
+    } else if (P.ema < 22 && P.scale < 1) { // comfortably fast: creep back up
+      P.slowSince = 0; P.fastSince ||= now;
+      if (now - P.fastSince > 3000) { P.fastSince = now; P.scale = Math.min(1, P.scale / 0.9); this.renderer.setPixelRatio(this._basePixelRatio()); this._resize(); }
+    } else { P.slowSince = 0; P.fastSince = 0; }
+  }
 
   _initEvents() {
     const dom = this.renderer.domElement;
+    // any input anywhere on the page wakes the renderer (it pauses redraws while everything is still)
+    const wake = () => { this._wake = performance.now(); };
+    for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'input', 'change', 'resize']) addEventListener(ev, wake, { capture: true, passive: true });
     let down = null;
     // any direct interaction with the 3D view ends an automatic photoreal pass immediately
     dom.addEventListener('pointerdown', () => this._activity(), true);
@@ -258,8 +320,8 @@ export class Viewer extends EventTarget {
     this.ortho.updateProjectionMatrix();
   }
 
-  _emit(type, detail = {}) { this.dispatchEvent(new CustomEvent(type, { detail })); }
-  _shadowsDirty() { this.renderer.shadowMap.needsUpdate = true; }
+  _emit(type, detail = {}) { this._wake = performance.now(); this.dispatchEvent(new CustomEvent(type, { detail })); }
+  _shadowsDirty() { this.renderer.shadowMap.needsUpdate = true; this._wake = performance.now(); }
 
   // ---------------------------------------------------------------- building
   get R() { return this.store.resolved; }
@@ -422,10 +484,10 @@ export class Viewer extends EventTarget {
       const room = R.rooms.find((r) => pip([res.x, res.y], r.polygon))?.id || 'none';
       for (const l of node.userData.lights) {
         l.castShadow = false; l.distance = 0;
-        if (l.isSpotLight || l.isPointLight) cands.push({ l, lm, room });
+        if (l.isSpotLight || l.isPointLight) cands.push({ l, lm, room, level: o.level || 'main' });
       }
     }
-    if (!this.fixtureShadows) return;
+    if (!this.fixtureShadows) { this._applyLightBudget(cands); return; }
     const on = cands.filter((c) => c.lm > 0).sort((a, b) => b.lm - a.lm);
     const chosen = new Set();
     for (const c of on) if (![...chosen].some((x) => x.room === c.room) && chosen.size < budget) chosen.add(c); // brightest light in every room first
@@ -443,6 +505,29 @@ export class Viewer extends EventTarget {
       }
     }
     this.shadowStats = { budget, used: chosen.size, total: cands.length };
+    this._applyLightBudget(cands);
+  }
+
+  /**
+   * Low quality: every real-time light is evaluated for every pixel, which is what sinks integrated GPUs.
+   * Keep only the brightest few fixtures on the level being viewed (one per room first), without shadows,
+   * and hide the rest. Lights are re-shown in the path-traced Render, and whenever quality goes back up.
+   */
+  _applyLightBudget(cands) {
+    const low = this.quality === 'low';
+    for (const c of cands) c.l.visible = true;
+    if (!low) return;
+    const MAX = 6;
+    const lit = cands.filter((c) => c.lm > 0 && c.level === this.level).sort((a, b) => b.lm - a.lm);
+    const keep = new Set();
+    for (const c of lit) if (keep.size < MAX && ![...keep].some((k) => k.room === c.room)) keep.add(c);
+    for (const c of lit) if (keep.size < MAX) keep.add(c);
+    for (const c of cands) {
+      c.l.castShadow = false;
+      c.l.visible = keep.has(c);
+      if (c.l.visible) c.l.distance = 9; // a fixture lights its own room, not the far end of the house
+    }
+    this.shadowStats = { ...this.shadowStats, used: 0, lightsShown: keep.size };
   }
 
   /** live preview while a slider moves (no commit): patch = { group?: {id, dim}, fixture?: {id, dim, lumens, cct} } */
@@ -526,7 +611,8 @@ export class Viewer extends EventTarget {
     // daylight sky fill + inter-reflected light from the fixtures that are on (lumen method), in renderer units
     this.hemi.intensity = plan ? 2.0 : 0.01 + 0.2 * day + this._bounce * LIGHT_SCALE * 0.9;
     // daylight through windows
-    const wl = !plan && day > 0.03;
+    const wl = !plan && day > 0.03 && this.quality !== 'low'; // Low: area lights are costly per pixel
+    if (this.quality === 'low' && !plan) this.hemi.intensity += 0.12 * day; // stand-in for the window daylight
     for (const l of this.windowLights?.children || []) { l.visible = wl; l.intensity = 2.7 * day; l.color.copy(sky).lerp(new THREE.Color(0xfffaf2), 0.8); }
     this.bloom && (this.bloom.strength = 0.02 + 0.08 * (1 - day), this.bloom.threshold = 1.2, this.bloom.radius = 0.25);
     this.ground.material.color.setScalar(0.1 + 1.15 * day);
@@ -1629,7 +1715,7 @@ export class Viewer extends EventTarget {
 
   // ---------------------------------------------------------------- loop
   _tick() {
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const dtRaw = this.clock.getDelta(), dt = Math.min(dtRaw, 0.05), now = performance.now();
     if (this.mode === 'walk') this._updateWalk(dt);
     else if (this.mode === 'orbit') this.orbit.update();
     else if (this.mode === 'plan') this.plan.update();
@@ -1640,6 +1726,13 @@ export class Viewer extends EventTarget {
       else if (this.autoPhoto && !this.photo.preparing && performance.now() - this._lastActivity > 1400 && this._autoEligible()) this.startPhoto({ auto: true });
     }
     if (this.photo.active) { this._photoTick(); this.labelRenderer.render(this.scene, this.camera); this._flushCaptures(); return; }
+    // Nothing moving and nothing changed for a moment → don't redraw an identical frame. Keeps a weak GPU
+    // free for the rest of the page (panels, sliders). A slow heartbeat redraw covers anything not tracked.
+    if (this._camKeyLast !== this._idleCamKey) { this._idleCamKey = this._camKeyLast; this._wake = now; }
+    const busy = this.keys.size || this.stick.f || this.stick.s || this.look.drag || this._gizmoDragging || this._captureQ.length || this.mode === 'walk' && this.walkState.vy;
+    if (!busy && now - this._wake > 1200 && now - (this._lastDraw || 0) < 1000) return;
+    this._lastDraw = now;
+    this._adaptPerf(dtRaw, now);
     if (this.lightView === 'surfaces' && this.mode !== 'plan') { this._renderLightView(); this.labelRenderer.render(this.scene, this.camera); this._flushCaptures(); return; }
     const post = this.quality === 'high' && this.mode !== 'plan';
     if (post) {
@@ -1776,3 +1869,25 @@ export function pointInPoly([x, y], P) {
 }
 const round3 = (v) => Math.round(v * 1000) / 1000;
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/**
+ * Rough GPU class from the WebGL renderer string, used only to pick a starting render quality.
+ * Older Intel integrated graphics (HD / UHD 4th–10th gen) and software renderers get 'low';
+ * Intel Iris Xe gets 'standard'; anything else starts at 'high' (and drops on its own if it struggles).
+ */
+function detectGPU() {
+  let name = '';
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch { /* ignore */ }
+  let tier = 'high';
+  if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(name)) tier = 'low';
+  else if (/intel/i.test(name) && !/\barc\b/i.test(name)) tier = /iris.*xe|xe graphics/i.test(name) ? 'standard' : 'low';
+  return { name, tier };
+}

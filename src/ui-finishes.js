@@ -15,7 +15,8 @@ export function installFinishesUI(UI) {
     const doc = this.store.doc, F = resolveFinishes(doc), R = this.store.resolved;
     const v = this.viewer;
     pane.innerHTML = `<h3>Finishes</h3><div class="sub">Swap physically based materials. Geometry never changes — only surfaces. Paintable finishes take any colour.</div>
-      <div class="field"><label><span class="lbl">Render quality</span></label><select data-quality><option value="high" ${v.quality === 'high' ? 'selected' : ''}>High (AO, bloom, AA)</option><option value="standard" ${v.quality !== 'high' ? 'selected' : ''}>Standard (faster)</option></select></div>
+      <div class="field"><label><span class="lbl">Render quality</span></label><select data-quality><option value="high" ${v.quality === 'high' ? 'selected' : ''}>High (AO, bloom, AA)</option><option value="standard" ${v.quality === 'standard' || v.quality === 'phone' ? 'selected' : ''}>Standard (faster)</option><option value="low" ${v.quality === 'low' ? 'selected' : ''}>Low (integrated graphics)</option></select></div>
+      <p class="hint" style="margin-top:-4px">${v.quality === 'low' ? `Low shows the ${v.shadowStats?.lightsShown ?? 6} brightest fixtures on this floor in real time; ◉ Render still uses every light.` : ''}${v.gpu?.name ? ` Graphics: ${esc(v.gpu.name.replace(/^ANGLE \((.*)\)$/, '$1'))}.` : ''}</p>
       <h4>Design schemes</h4>
       <div class="scheme-grid">${Object.entries(SCHEMES).map(([k, sc]) => `<button class="scheme" data-scheme="${k}"><span class="scheme-sw">${['floors', 'walls', 'counter', 'cabinet'].map((slot) => { const val = slot === 'floors' ? sc.a.floors.great : sc.a[slot]; return `<img src="${swatchURL(val.id, val.color)}" alt="">`; }).join('')}</span><b>${esc(sc.name)}</b><span>${esc(sc.note)}</span></button>`).join('')}</div>
       <h4>Floors by room</h4><div data-floors></div>
