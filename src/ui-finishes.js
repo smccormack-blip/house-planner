@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const ROWS = [
   ['Interior', [['walls', 'wall', 'Walls (paint / finish)'], ['ceiling', 'ceiling', 'Ceilings'], ['trim', 'trim', 'Trim, baseboards & casings'], ['window', 'window', 'Window & door frames'], ['stair', 'stair', 'Stair treads']]],
   ['Kitchen & bath', [['counter', 'counter', 'Countertops'], ['cabinet', 'cabinet', 'Cabinetry'], ['island', 'cabinet', 'Kitchen island']]],
-  ['Exterior', [['exterior', 'exterior', 'Siding / cladding'], ['roof', 'roof', 'Roof'], ['deck', 'deck', 'Deck']]],
+  ['Exterior', [['exterior', 'exterior', 'Siding / cladding'], ['exttrim', 'exttrim', 'Exterior trim & window cladding'], ['roof', 'roof', 'Roof'], ['deck', 'deck', 'Deck']]],
 ];
 
 export function installFinishesUI(UI) {
@@ -15,15 +15,12 @@ export function installFinishesUI(UI) {
     const doc = this.store.doc, F = resolveFinishes(doc), R = this.store.resolved;
     const v = this.viewer;
     pane.innerHTML = `<h3>Finishes</h3><div class="sub">Swap physically based materials. Geometry never changes — only surfaces. Paintable finishes take any colour.</div>
-      <div class="field"><label><span class="lbl">Render quality</span></label><select data-quality><option value="high" ${v.quality === 'high' ? 'selected' : ''}>High (AO, bloom, AA)</option><option value="standard" ${v.quality === 'standard' || v.quality === 'phone' ? 'selected' : ''}>Standard (faster)</option><option value="low" ${v.quality === 'low' ? 'selected' : ''}>Low (integrated graphics)</option></select></div>
-      <p class="hint" style="margin-top:-4px">${v.quality === 'low' ? `Low shows the ${v.shadowStats?.lightsShown ?? 6} brightest fixtures on this floor in real time; ◉ Render still uses every light.` : ''}${v.gpu?.name ? ` Graphics: ${esc(v.gpu.name.replace(/^ANGLE \((.*)\)$/, '$1'))}.` : ''}</p>
       <h4>Design schemes</h4>
       <div class="scheme-grid">${Object.entries(SCHEMES).map(([k, sc]) => `<button class="scheme" data-scheme="${k}"><span class="scheme-sw">${['floors', 'walls', 'counter', 'cabinet'].map((slot) => { const val = slot === 'floors' ? sc.a.floors.great : sc.a[slot]; return `<img src="${swatchURL(val.id, val.color)}" alt="">`; }).join('')}</span><b>${esc(sc.name)}</b><span>${esc(sc.note)}</span></button>`).join('')}</div>
       <h4>Floors by room</h4><div data-floors></div>
       <div class="btnrow" style="margin-top:4px"><button class="btn small" data-floorsall>Use the great-room floor everywhere (except bath)</button></div>
       <div data-groups></div>
       <p class="hint">Tip: click a wall in the 3D view to give just that face its own finish (an accent wall, or tile behind the vanity).</p>`;
-    pane.querySelector('[data-quality]').onchange = (e) => v.setQuality(e.target.value);
     pane.querySelectorAll('[data-scheme]').forEach((b) => b.onclick = () => this.applyScheme(b.dataset.scheme));
     const floors = pane.querySelector('[data-floors]');
     for (const r of R.rooms) {

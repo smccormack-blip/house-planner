@@ -165,7 +165,7 @@
   "roof": {
     "type": "cross-gable",
     "confidence": "confirmed",
-    "note": "Main ridge N–S, 8:12. East cross gable (8:12) centred on the D2 slider, spanning ~28 ft of the east wall (Plans R5 3/05/26 A4, scaled). West lean-to and front porch roofs (3:12) not yet modelled.",
+    "note": "Main ridge N–S, 8:12. East cross gable (8:12) centred on the D2 slider, spanning ~28 ft of the east wall (Plans R5 3/05/26 A4, scaled). West lean-to and front porch roofs (3:12) are in \"porches\".",
     "main": {
       "axis": "y",
       "ridgeAt": "W/2",
@@ -2942,5 +2942,37 @@
     "lng": -72.9,
     "northOffset": 0,
     "note": "Approximate location (rounded to ~10 km) from the video's GPS metadata; used only to compute sun angles. Model +y is assumed to be true north — adjust northOffset if the house is rotated."
-  }
+  },
+  "porches": [
+    {
+      "id": "porch-S",
+      "name": "Front porch",
+      "wall": "S",
+      "x0": "0",
+      "x1": "W",
+      "y0": "-8",
+      "y1": "0",
+      "zWall": "1.5",
+      "pitch": 3,
+      "floorZ": "lowerZ - 0.05",
+      "posts": 4,
+      "confidence": "inferred",
+      "source": "Plans R5 A2/A3/A5 (3:12 shed roofs) + owner photo 10/10/26; depth ~8 ft and ledger height estimated from the photo (roof meets wall just under the W3 sills)"
+    },
+    {
+      "id": "leanto-W",
+      "name": "West lean-to",
+      "wall": "W",
+      "x0": "-12",
+      "x1": "0",
+      "y0": "0",
+      "y1": "L",
+      "zWall": "1.4",
+      "pitch": 3,
+      "floorZ": null,
+      "posts": 7,
+      "confidence": "inferred",
+      "source": "Plans R5 A2/A3/A5 (3:12 shed roofs) + owner photo 10/10/26; 12 ft deep per plans, full length, open on gravel; post count from photo"
+    }
+  ]
 }

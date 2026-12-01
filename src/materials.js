@@ -249,10 +249,11 @@ export const LIBRARY = {
   'trim-paint':    { name: 'Painted trim (satin)', slots: ['trim'], tint: '#f3f1eb', gen: null, rough: 0.4 },
   'trim-oak':      { name: 'Oak trim', slots: ['trim'], gen: () => grainTex({ base: '#cfa979', dark: '#a7804f' }), normal: 0.5 },
   'wood-fir':      { name: 'Wood (Douglas fir), clear finish', slots: ['window', 'trim'], gen: () => grainTex({ base: '#cfa173', dark: '#a87c4e', seed: 7 }), normal: 0.5 },
-  'frame-black':   { name: 'Black (painted)', slots: ['window', 'trim'], tint: '#2a2c2f', gen: null, rough: 0.45 },
-  'frame-white':   { name: 'White (painted)', slots: ['window', 'trim'], tint: '#f1f0ec', gen: null, rough: 0.4 },
+  'frame-black':   { name: 'Black (painted)', slots: ['window', 'trim', 'exttrim'], tint: '#2a2c2f', gen: null, rough: 0.45 },
+  'frame-white':   { name: 'White (painted)', slots: ['window', 'trim', 'exttrim'], tint: '#f1f0ec', gen: null, rough: 0.4 },
   // exterior
   'board-batten':  { name: 'Board & batten', slots: ['exterior'], tint: '#3c4148', gen: () => boards({ base: '#ffffff', dark: '#e8e8e8', boardIn: 12, gapIn: 0.05, vertical: true, batten: true, grain: 0.15 }), normal: 3 },
+  'lap-smartside': { name: 'Lap siding (LP SmartSide)', slots: ['exterior'], tint: '#7b3b3a', gen: () => boards({ base: '#ffffff', boardIn: 7, lap: true, grain: 0.35 }), normal: 4 },
   'clapboard':     { name: 'Clapboard', slots: ['exterior'], tint: '#e9e6df', gen: () => boards({ base: '#ffffff', boardIn: 5, lap: true, grain: 0.1 }), normal: 4 },
   'cedar-shingle': { name: 'Cedar shingles', slots: ['exterior', 'roof'], gen: () => shingles({ base: '#a8794f', dark: '#6f4b2e', rowIn: 5, tabIn: 7, cedar: true }), normal: 3 },
   'vertical-cedar':{ name: 'Vertical cedar', slots: ['exterior'], gen: () => boards({ base: '#b07a4f', dark: '#7a4f2f', boardIn: 6, gapIn: 0.25, vertical: true, grain: 0.9 }), normal: 2 },
@@ -268,7 +269,7 @@ export const LIBRARY = {
   'wood-furniture':{ name: 'Furniture wood', slots: [], tint: '#ffffff', gen: () => grainTex({ base: '#ffffff', dark: '#c9c1b6', tileFt: 2.5, seed: 61 }), normal: 0.3 },
 };
 
-export const SLOT_LABELS = { floor: 'Floor', wall: 'Walls', ceiling: 'Ceiling', counter: 'Countertops', cabinet: 'Cabinetry', trim: 'Trim & doors', window: 'Window & door frames', exterior: 'Exterior cladding', roof: 'Roof', deck: 'Deck', stair: 'Stair treads', ground: 'Ground' };
+export const SLOT_LABELS = { floor: 'Floor', wall: 'Walls', ceiling: 'Ceiling', counter: 'Countertops', cabinet: 'Cabinetry', trim: 'Trim & doors', window: 'Window & door frames', exttrim: 'Exterior trim & window cladding', exterior: 'Exterior cladding', roof: 'Roof', deck: 'Deck', stair: 'Stair treads', ground: 'Ground' };
 export const optionsFor = (slot) => Object.entries(LIBRARY).filter(([, m]) => m.slots.includes(slot)).map(([id, m]) => ({ id, ...m }));
 
 // ------------------------------------------------------------------ material cache
@@ -341,21 +342,23 @@ export function flipFaces(geo) {
 export const DEFAULT_ASSIGNMENTS = {
   floors: { great: { id: 'oak-light' }, vest: { id: 'oak-light' }, bath: { id: 'hex-tile-white' }, roomW: { id: 'oak-light' }, roomE: { id: 'oak-light' }, entry: { id: 'slate' } },
   walls: { id: 'paint', color: '#efece5' },
-  exterior: { id: 'board-batten', color: '#3c4148' },
+  exterior: { id: 'lap-smartside', color: '#7b3b3a' }, // as built: red LP SmartSide lap siding
+  exttrim: { id: 'frame-black', color: '#1d1e20' },      // black trim + Marvin "Ebony" clad window exteriors
   ceiling: { id: 'paint', color: '#f7f6f2' },
   trim: { id: 'trim-paint', color: '#f3f1eb' },
-  window: { id: 'wood-fir' },
+  window: { id: 'wood-fir', color: '#d9b98c' },          // Marvin pine interior, wheat stain
   counter: { id: 'quartz-white' },
   cabinet: { id: 'shaker', color: '#e8e4db' },
   island: { id: 'shaker', color: '#55606a' },
   stair: { id: 'oak-light' },
-  roof: { id: 'standing-seam', color: '#2d3136' },
+  roof: { id: 'standing-seam', color: '#1f2022' },
   deck: { id: 'deck-wood' },
 };
 
 // One-click coordinated palettes (applied as ordinary, undoable assignments)
 export const SCHEMES = {
-  'light-airy': { name: 'Light & airy', note: 'White oak, warm white walls, quartz, charcoal siding', a: DEFAULT_ASSIGNMENTS },
+  'as-built': { name: 'As built', note: 'Red lap siding, black trim and windows, black metal roof', a: DEFAULT_ASSIGNMENTS },
+  'light-airy': { name: 'Light & airy', note: 'White oak, warm white walls, quartz, charcoal siding', a: { ...DEFAULT_ASSIGNMENTS, exterior: { id: 'board-batten', color: '#3c4148' }, roof: { id: 'standing-seam', color: '#2d3136' } } },
   'vt-cabin': { name: 'Vermont cabin', note: 'Wide pine floors, knotty-pine vault, soapstone, cedar siding', a: {
     floors: { great: { id: 'pine-wide' }, vest: { id: 'pine-wide' }, bath: { id: 'slate' }, roomW: { id: 'pine-wide' }, roomE: { id: 'pine-wide' }, entry: { id: 'slate' } },
     walls: { id: 'limewash', color: '#ebe4d7' }, ceiling: { id: 'pine-paneling' }, trim: { id: 'trim-oak' }, window: { id: 'wood-fir' },

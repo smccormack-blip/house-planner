@@ -235,7 +235,7 @@ export class Viewer extends EventTarget {
         else if (!this.qualityChosen && this.quality !== 'low' && this.quality !== 'phone') {
           const next = this.quality === 'high' ? 'standard' : 'low';
           this.setQuality(next, { remember: false }); P.downgraded = true;
-          this._emit('perf', { message: `Graphics were struggling, so render quality was lowered to ${next === 'low' ? 'Low' : 'Standard'}. Change it under Finishes → Render quality.` });
+          this._emit('perf', { message: `Graphics were struggling, so render quality was lowered to ${next === 'low' ? 'Low' : 'Standard'}. Change it with Quality at the top.` });
         }
       }
     } else if (P.ema < 22 && P.scale < 1) { // comfortably fast: creep back up

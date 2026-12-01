@@ -69,7 +69,7 @@ export function buildScene(R, opts = {}) {
     trim: finishMaterial(F.trim), frame: finishMaterial(F.window), stair: finishMaterial(F.stair), roof: finishMaterial(F.roof), deck: finishMaterial(F.deck),
     floor: (room) => finishMaterial(F.floors[room] || F.floors.great), floorOverlay: (room) => finishMaterial(F.floors[room] || F.floors.great, { polygonOffset: true }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.14, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false }),
-    door: finishMaterial(F.window),
+    door: finishMaterial(F.window), clad: finishMaterial(F.exttrim || DEFAULT_ASSIGNMENTS.exttrim),
   };
   const wallDoc = Object.fromEntries((doc?.walls || []).map((w) => [w.id, w]));
   const faceMat = (w, side) => {
@@ -194,6 +194,20 @@ export function buildScene(R, opts = {}) {
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(s.polygon.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: false });
     geo.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, s.z - 0.2, 0, -1, 0, 0, 0, 0, 0, 1));
     G('site').add(tag(new THREE.Mesh(geo, M.deck), { kind: 'site', id: s.id, confidence: s.confidence }, true, true));
+    if (s.z > R.env.lowerZ + 1) G('porches').add(buildDeckSupports(s, R, tag)); // raised deck: beam + posts to grade
+  }
+
+  // ---- Covered porch / lean-to roofs ----
+  for (const p of R.porches || []) G('porches').add(buildPorch(p, R, M, tag));
+
+  // ---- Corner boards (exterior trim) ----
+  {
+    const W = R.env.W, L = R.env.L, z0 = R.env.lowerZ - 0.34, z1 = R.env.plateH, cb = 0.46;
+    for (const [x, y] of [[0, 0], [W, 0], [W, L], [0, L]]) {
+      const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(cb, z1 - z0, cb)), M.clad);
+      m.position.copy(toThree(x + (x ? 1 : -1) * (cb / 2 - 0.16), y + (y ? 1 : -1) * (cb / 2 - 0.16), (z0 + z1) / 2));
+      m.castShadow = m.receiveShadow = true; m.userData = { kind: 'detail', surface: 'exttrim' }; G('trim').add(m);
+    }
   }
   return { root, groups };
 }
@@ -249,6 +263,78 @@ function buildCableRail(w, zb, zt, tag, placed) {
   return g;
 }
 
+// ------------------------------------------------------------------ porches & lean-tos
+// A shed roof hung off one exterior wall: ledger at zWall on the wall, sloping away at `pitch`:12 onto a
+// doubled beam on posts. Standing-seam top, pine T&G ceiling underneath, black fascia; optional deck floor.
+let porchMats;
+function porchMaterials() {
+  return porchMats ||= {
+    post: finishMaterial({ id: 'wood-fir', color: '#e6c48b' }),     // rough-sawn / PT pine posts + beams
+    ceiling: finishMaterial({ id: 'pine-paneling' }, { side: THREE.DoubleSide }),
+  };
+}
+function buildPorch(p, R, M, tag) {
+  const PM = porchMaterials(), g = new THREE.Group(); g.name = p.id;
+  const ud = { kind: 'porch', id: p.id, name: p.name, confidence: p.confidence };
+  const side = p.wall || 'S';
+  // local frame: X along the wall, Z outward from the wall, Y up (three units, origin on the wall line at zWall)
+  let span, D, anchor, phi;
+  if (side === 'S') { span = p.x1 - p.x0; D = p.y1 - p.y0; anchor = toThree((p.x0 + p.x1) / 2, p.y1, p.zWall); phi = 0; }
+  else if (side === 'N') { span = p.x1 - p.x0; D = p.y1 - p.y0; anchor = toThree((p.x0 + p.x1) / 2, p.y0, p.zWall); phi = Math.PI; }
+  else if (side === 'W') { span = p.y1 - p.y0; D = p.x1 - p.x0; anchor = toThree(p.x1, (p.y0 + p.y1) / 2, p.zWall); phi = -Math.PI / 2; }
+  else { span = p.y1 - p.y0; D = p.x1 - p.x0; anchor = toThree(p.x0, (p.y0 + p.y1) / 2, p.zWall); phi = Math.PI / 2; }
+  g.position.copy(anchor); g.rotation.set(0, phi, 0);
+  const slope = (p.pitch ?? 3) / 12, theta = Math.atan(slope), oh = p.overhang ?? 0.75, endOH = p.endOverhang ?? 0.5;
+  const thk = 0.45, beamH = 0.75, beamW = 0.29, post = p.postSize ?? 0.46, inset = 0.5;
+  const run = D + oh, slopeLen = run / Math.cos(theta);
+  // roof slab (top = roof finish, underside = pine ceiling, edges = black fascia)
+  const tilt = new THREE.Group(); tilt.rotation.x = theta; g.add(tilt);
+  const roofGeo = boxUV(new THREE.BoxGeometry(span + endOH * 2, thk, slopeLen));
+  const roof = new THREE.Mesh(roofGeo, [M.clad, M.clad, M.roof, PM.ceiling, M.clad, M.clad]);
+  roof.position.set(0, -thk / 2, slopeLen / 2); tilt.add(tag(roof, ud));
+  // beam + posts
+  const dBeam = D - inset, beamTop = -slope * dBeam - thk / Math.cos(theta), beamBot = beamTop - beamH;
+  const box = (sx, sy, sz, x, y, z, mat) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.set(x, y, z); g.add(tag(m, ud)); return m; };
+  box(span + endOH * 2 - 0.2, beamH, beamW, 0, (beamTop + beamBot) / 2, dBeam, PM.post);
+  const footY = (p.floorZ ?? p.groundZ) - p.zWall, nPosts = Math.max(2, p.posts ?? Math.ceil(span / 8) + 1);
+  for (let i = 0; i < nPosts; i++) {
+    const x = -span / 2 + post / 2 + (span - post) * i / (nPosts - 1);
+    box(post, beamBot - footY, post, x, (beamBot + footY) / 2, dBeam, PM.post);
+  }
+  // floor (porch deck) if any
+  if (p.floorZ != null) {
+    const fy = p.floorZ - p.zWall;
+    const f = box(span, 0.25, D, 0, fy - 0.125, D / 2, M.deck); f.userData = { ...ud, kind: 'site' };
+    box(span, Math.max(0.1, fy - (p.groundZ - p.zWall) - 0.25), 0.12, 0, (fy - 0.25 + p.groundZ - p.zWall) / 2, D - 0.06, PM.post); // rim board
+  }
+  g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  return g;
+}
+// beam + posts under a raised deck, along polygon edges that don't touch the house
+function buildDeckSupports(s, R, tag) {
+  const PM = porchMaterials(), g = new THREE.Group(), W = R.env.W, L = R.env.L, eps = 0.3;
+  const onHouse = ([x, y]) => x > -eps && x < W + eps && y > -eps && y < L + eps;
+  const zTop = s.z - 0.2, beamH = 0.75, zG = R.env.lowerZ - 0.34, post = 0.46;
+  const P = s.polygon, ud = { kind: 'porch', id: s.id + '-supports', name: 'Deck posts', confidence: s.confidence };
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    if (onHouse(a) || onHouse(b)) continue;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / 8);
+    const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    // inset the beam line half a post toward the polygon centre
+    const nx = -uy, ny = ux, inward = 1; const bx = cx + nx * post / 2 * inward - ux * 0, by = cy + ny * post / 2 * inward;
+    const beam = new THREE.Mesh(boxUV(new THREE.BoxGeometry(len, beamH, 0.29)), PM.post);
+    beam.position.copy(toThree(bx, by, zTop - beamH / 2)); beam.rotation.y = Math.atan2(uy, ux); g.add(tag(beam, ud));
+    for (let k = 0; k <= n; k++) {
+      const t = Math.min(len - post / 2, Math.max(post / 2, len * k / n));
+      const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(post, zTop - beamH - zG, post)), PM.post);
+      m.position.copy(toThree(a[0] + ux * t + nx * post / 2, a[1] + uy * t + ny * post / 2, (zTop - beamH + zG) / 2)); g.add(tag(m, ud));
+    }
+  }
+  g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  return g;
+}
+
 function buildOpeningDetail(parent, w, o, interiorSides, M) {
   const t = w.thickness, P = o.poly, n = P.length;
   const isSlider = (o.style || '').startsWith('slider');
@@ -268,6 +354,21 @@ function buildOpeningDetail(parent, w, o, interiorSides, M) {
       const g = boxUV(new THREE.BoxGeometry(o.s1 - o.s0, 0.14, 0.22)); const m = new THREE.Mesh(g, M.frame);
       m.position.set(o.at, (o.z0 + o.z1) / 2, t * 0.5); parent.add(m);
     }
+  }
+  // exterior: clad (ebony) face on the frame + flat trim boards around the opening on the siding face
+  if (w.kind === 'exterior') {
+    if (isWin || isSlider || o.type === 'door') {
+      const fw = isWin ? 0.17 : 0.2, zf = t * 0.5 + 0.106;
+      for (let i = 0; i < n; i++) edgeBox(parent, P[i], P[(i + 1) % n], fw + 0.004, 0.012, zf, +1, M.clad);
+      const units = o.units || (o.style === 'casement-pair' || isSlider ? 2 : 1);
+      for (let i = 1; i < units; i++) {
+        const g = boxUV(new THREE.BoxGeometry(isSlider ? 0.224 : 0.164, o.z1 - o.z0, 0.012)); const m = new THREE.Mesh(g, M.clad);
+        m.position.set(o.s0 + (o.s1 - o.s0) * i / units, (o.z0 + o.z1) / 2, zf); parent.add(m);
+      }
+      if (o.style === 'double-hung') { const g = boxUV(new THREE.BoxGeometry(o.s1 - o.s0, 0.144, 0.012)); const m = new THREE.Mesh(g, M.clad); m.position.set(o.at, (o.z0 + o.z1) / 2, t * 0.5 + 0.116); parent.add(m); }
+    }
+    const extW = 0.3; // 3½" flat trim
+    for (let i = 0; i < n; i++) edgeBox(parent, P[i], P[(i + 1) % n], extW, 0.07, t + 0.035, -1, M.clad, extW);
   }
   // interior casing (trim) around the opening on each interior face + window stool
   for (const side of interiorSides) {
@@ -354,7 +455,7 @@ function buildRoof(R, M) {
   const env = R.env, ov = env.overhang, step = 0.25;
   const x0 = -ov, x1 = env.W + ov, y0 = -ov, y1 = env.L + ov;
   const nx = Math.round((x1 - x0) / step), ny = Math.round((y1 - y0) / step);
-  const make = (off) => {
+  const make = (off, keepCell = null) => {
     const pos = [], uv = [], idx = [];
     const cross = R.roof.cross;
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
@@ -368,6 +469,7 @@ function buildRoof(R, M) {
     }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+      if (keepCell && !keepCell(x0 + (i + 0.5) * step, y0 + (j + 0.5) * step)) continue;
       idx.push(a, b, c, b, d, c);
     }
     const g = new THREE.BufferGeometry();
@@ -381,9 +483,28 @@ function buildRoof(R, M) {
   mu.userData = { kind: 'ceiling', id: 'vault', room: 'great', confidence: 'inferred', baseMat: M.ceilingBack };
   const mt = new THREE.Mesh(make(env.roofThk), M.roof); mt.castShadow = true; mt.receiveShadow = true;
   mt.userData = { kind: 'roof', id: 'roof', confidence: 'inferred', baseMat: M.roof };
+  // black soffit under the overhangs (outside the wall line) + fascia/rake boards closing the roof edge
+  const soffitMat = M.clad.clone(); soffitMat.side = THREE.BackSide;
+  const outside = (x, y) => x < 0 || x > env.W || y < 0 || y > env.L;
+  const so = new THREE.Mesh(make(-0.02, outside), soffitMat); so.receiveShadow = true;
+  so.userData = { kind: 'roof', id: 'roof', confidence: 'inferred', baseMat: soffitMat };
+  const fpos = [], fidx = [], drop = 0.15;
+  const edge = (ax, ay, bx, by) => {
+    const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step)), base = fpos.length / 3;
+    for (let k = 0; k <= n; k++) {
+      const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n, z = R.roofZ(x, y);
+      fpos.push(x, z + env.roofThk + 0.04, -y, x, z - drop, -y);
+    }
+    for (let k = 0; k < n; k++) { const a = base + k * 2; fidx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  };
+  edge(x0, y0, x1, y0); edge(x1, y0, x1, y1); edge(x1, y1, x0, y1); edge(x0, y1, x0, y0);
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fpos, 3)); fg.setIndex(fidx); fg.computeVertexNormals();
+  const fasciaMat = M.clad.clone(); fasciaMat.side = THREE.DoubleSide;
+  const fa = new THREE.Mesh(fg, fasciaMat); fa.castShadow = true; fa.receiveShadow = true;
+  fa.userData = { kind: 'roof', id: 'roof', confidence: 'inferred', baseMat: fasciaMat };
   // fascia: close the roof edge
   mu.name = 'ceilingVault'; mt.name = 'roofTop';
-  grp.add(mu, mt);
+  grp.add(mu, mt, so, fa);
   return grp;
 }
 

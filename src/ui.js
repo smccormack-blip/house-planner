@@ -118,6 +118,8 @@ export class UI {
         ${v.mode === 'orbit' ? `<select class="compact" data-view title="Camera preset"><option value="">View…</option><option value="home">South-east</option><option value="sw">South-west</option><option value="ne">North-east</option><option value="nw">North-west</option><option value="interior">Interior, looking south</option><option value="kitchen">Kitchen</option><option value="living">Living room</option></select>` : ''}
       `}
       <div class="spacer"></div>
+      <label title="${esc(`Render quality. High: ambient occlusion, bloom, anti-aliasing. Standard: faster. Low: for integrated graphics (only the brightest fixtures on this floor are lit live; ◉ Render still uses every light).${v.gpu?.name ? ' Graphics: ' + v.gpu.name.replace(/^ANGLE \((.*)\)$/, '$1') : ''}`)}" style="display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:12.5px">Quality
+        <select class="compact" data-quality>${[['high', 'High'], ['standard', 'Standard'], ['low', 'Low']].map(([val, lab]) => `<option value="${val}" ${(v.quality === 'phone' ? 'standard' : v.quality) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>
       ${envControlsHTML(v)}
       <label class="desk-only" title="Grid snapping for moving, placing and measuring" style="display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:12.5px">Snap
         <select class="compact" data-snap>
@@ -144,6 +146,7 @@ export class UI {
     this.el.top.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => v.setLevel(b.dataset.level));
     this.el.top.querySelectorAll('[data-env]').forEach((b) => b.onclick = () => { v.setEnvironment({ preset: b.dataset.env }); if (this.tab === 'lighting') this.renderPanel(); });
     const vs = this.el.top.querySelector('[data-view]'); if (vs) vs.onchange = () => { if (vs.value) v.setView(vs.value); vs.value = ''; };
+    const qs = this.el.top.querySelector('[data-quality]'); if (qs) qs.onchange = () => v.setQuality(qs.value);
     const sn = this.el.top.querySelector('[data-snap]'); sn.onchange = () => v.setSnap(sn.value === 'off' ? { enabled: false } : { enabled: true, step: +sn.value });
     this.el.top.querySelector('[data-act=save]').onclick = () => this.quickSave();
     this._renderDesignBadge?.();
