@@ -71,6 +71,7 @@ export function proposeElectrical(doc, R, fctx) {
   const hall = circuit('Hall, stair & smoke/CO alarms', 15, 'AFCI');
   const first = circuit('First floor receptacles & lights', 20, 'DF');
   const outdoor = circuit('Outdoor receptacles (deck, porch, lean-to)', 20, 'GFCI');
+  const outLights = circuit('Outdoor lighting', 15, 'none');
   const ms = circuit('Mini-split heat pump', 20, 'none', 2, { neutral: false, note: 'Size per the condenser nameplate (MCA / max breaker)' });
   circuit('Washer', 20, 'DF', 1, { note: 'Dedicated 20 A laundry circuit — receptacle not placed yet' });
   circuit('Dryer (NEMA 14-30R)', 30, 'GFCI', 2, { note: '10/3, 30 A double-pole — receptacle not placed yet' });
@@ -81,7 +82,7 @@ export function proposeElectrical(doc, R, fctx) {
     const r = deviceRoom(R, d)?.id, t = d.o.type;
     let c;
     if (t === 'minisplit' || t === 'condenser') c = ms;
-    else if (isReceptacle(d.o) && d.kind === 'wall' && d.side === -1 && R.wallById[d.wall]?.kind === 'exterior') c = outdoor;
+    else if (d.kind === 'wall' && d.side === -1 && R.wallById[d.wall]?.kind === 'exterior') c = isReceptacle(d.o) ? outdoor : outLights;
     else if (t === 'outlet240') c = rng;
     else if (d.o.id === 'el-frg' || /fridge|refrig/i.test(d.o.name || '')) c = frg;
     else if (r === 'great' && t === 'outletGFCI') c = (kToggle++ % 2 ? kB : kA);
