@@ -1,0 +1,5 @@
+# Keep exact bytes (sources use CRLF); build.py must reproduce index.html precisely.
+src/** -text
+vendor/** -text
+template/** -text
+index.html -text

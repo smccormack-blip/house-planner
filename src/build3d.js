@@ -1,0 +1,308 @@
+// Builds three.js geometry from a resolved model. World: x east, y north, z up (ft).
+// three.js: X = east, Y = up, Z = south (Z = -y). Finishes come from materials.js (data-driven).
+import * as THREE from '@hp/vendor/three.module.js';
+import { finishMaterial, boxUV, flipFaces, DEFAULT_ASSIGNMENTS } from '@hp/src/materials.js';
+
+export const CONF_COLORS = { confirmed: 0xb9c0c8, inferred: 0x8fb3d9, speculative: 0xf0a65a, conflict: 0xe0574f };
+
+export function toThree(x, y, z) { return new THREE.Vector3(x, z, -y); }
+
+export function wallMatrix(w) {
+  // local x = along wall (s), local y = up (z), local z = depth toward -normal (z=0 is face A, z=t is face B)
+  const [dx, dy] = w.dir, [nx, ny] = w.normal;
+  const o = [w.a[0] + nx * w.thickness / 2, w.a[1] + ny * w.thickness / 2];
+  const m = new THREE.Matrix4();
+  m.set(dx, 0, -nx, o[0], 0, 1, 0, 0, -dy, 0, ny, -o[1], 0, 0, 0, 1);
+  return m;
+}
+
+function wallShape(w) {
+  const sh = new THREE.Shape();
+  sh.moveTo(0, w.base);
+  sh.lineTo(w.len, w.base);
+  for (const s of [...w.breaks].reverse()) sh.lineTo(s, w.topAt(s));
+  sh.closePath();
+  for (const o of w.openings) {
+    const eps = 0.03;
+    const poly = o.poly.map(([s, z]) => [Math.min(Math.max(s, eps), w.len - eps), Math.max(z, w.base + eps)]);
+    sh.holes.push(new THREE.Path(poly.map(([s, z]) => new THREE.Vector2(s, z))));
+  }
+  return sh;
+}
+
+/** merge user assignments over defaults */
+export function resolveFinishes(doc) {
+  const a = doc?.materials?.assignments || {};
+  const f = structuredClone(DEFAULT_ASSIGNMENTS); f.ceilings = {};
+  for (const [k, v] of Object.entries(a)) {
+    if (k === 'floors') Object.assign(f.floors, v); else if (k === 'ceilings') f.ceilings = { ...v }; else f[k] = v;
+  }
+  return f;
+}
+
+/** keep only the triangles of one material group (ExtrudeGeometry: 0 = caps, 1 = sides) */
+function keepGroup(geo, materialIndex) {
+  if (geo.index) geo = geo.toNonIndexed();
+  const out = new THREE.BufferGeometry();
+  const keep = Array.isArray(materialIndex) ? materialIndex : [materialIndex];
+  const ranges = geo.groups.filter((g) => keep.includes(g.materialIndex));
+  for (const name of Object.keys(geo.attributes)) {
+    const a = geo.attributes[name], n = a.itemSize, arr = [];
+    for (const r of ranges) for (let i = r.start; i < r.start + r.count; i++) for (let k = 0; k < n; k++) arr.push(a.array[i * n + k]);
+    out.setAttribute(name, new THREE.Float32BufferAttribute(arr, n));
+  }
+  return out;
+}
+
+export function buildScene(R, opts = {}) {
+  const env = R.env;
+  const doc = opts.doc;
+  const F = resolveFinishes(doc);
+  const root = new THREE.Group(); root.name = 'property';
+  const groups = {};
+  const G = (name) => { if (!groups[name]) { groups[name] = new THREE.Group(); groups[name].name = name; root.add(groups[name]); } return groups[name]; };
+  const confMats = {};
+  const confMat = (c) => confMats[c] || (confMats[c] = new THREE.MeshStandardMaterial({ color: CONF_COLORS[c] ?? CONF_COLORS.inferred, roughness: 0.85, transparent: c === 'speculative', opacity: c === 'speculative' ? 0.8 : 1, side: THREE.DoubleSide }));
+  const M = {
+    wall: finishMaterial(F.walls), exterior: finishMaterial(F.exterior), ceiling: (room) => finishMaterial(F.ceilings[room] || F.ceiling),
+    ceilingBack: finishMaterial(F.ceilings.great || F.ceiling, { side: THREE.BackSide }), ceilingDouble: (room) => finishMaterial(F.ceilings[room] || F.ceiling, { side: THREE.DoubleSide }),
+    trim: finishMaterial(F.trim), frame: finishMaterial(F.window), stair: finishMaterial(F.stair), roof: finishMaterial(F.roof), deck: finishMaterial(F.deck),
+    floor: (room) => finishMaterial(F.floors[room] || F.floors.great), floorOverlay: (room) => finishMaterial(F.floors[room] || F.floors.great, { polygonOffset: true }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.14, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false }),
+    door: finishMaterial(F.window),
+  };
+  const wallDoc = Object.fromEntries((doc?.walls || []).map((w) => [w.id, w]));
+  const faceMat = (w, side) => {
+    const ov = wallDoc[w.id]?.finish?.[side];
+    if (ov) return finishMaterial(ov);
+    if (w.kind === 'exterior' && side === 'B') return M.exterior;
+    return M.wall;
+  };
+  const tag = (mesh, ud, cast = true, receive = true) => { mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.userData = { ...ud, baseMat: mesh.material, confMat: ud.confidence ? confMat(ud.confidence) : undefined }; return mesh; };
+
+  // ---- Walls ----
+  for (const w of R.walls) {
+    const wm = wallMatrix(w);
+    const shape = wallShape(w);
+    const ud = { kind: 'wall', id: w.id, name: w.name, confidence: w.confidence };
+    const grp = G(w.kind === 'exterior' ? 'exteriorWalls' : 'interiorWalls');
+    // core: only the extruded edges (reveals, tops, ends) are visible; the two big faces are separate meshes
+    const core = keepGroup(new THREE.ExtrudeGeometry(shape, { depth: w.thickness, bevelEnabled: false, curveSegments: 1 }), 1);
+    core.applyMatrix4(wm);
+    grp.add(tag(new THREE.Mesh(core, M.frame), { ...ud, surface: 'window' }));
+    for (const side of ['A', 'B']) {
+      const g = new THREE.ShapeGeometry(shape);
+      if (side === 'A') flipFaces(g); // face A looks toward +normal (local −z)
+      g.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, side === 'A' ? 0 : w.thickness)));
+      const m = tag(new THREE.Mesh(g, faceMat(w, side)), { ...ud, side });
+      grp.add(m);
+    }
+    // window / door detailing in wall-local space
+    const det = new THREE.Group(); det.matrixAutoUpdate = false; det.matrix.copy(wm);
+    const interiorSides = w.kind === 'exterior' ? ['A'] : w.kind === 'guard' ? [] : ['A', 'B'];
+    for (const o of w.openings) buildOpeningDetail(det, w, o, interiorSides, M);
+    if (w.kind !== 'guard') buildBaseboards(det, w, interiorSides, R, M);
+    det.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData = { kind: 'detail', wall: w.id, surface: m.material === M.frame ? 'window' : 'trim' }; } });
+    G('trim').add(det);
+
+    // glazing & door leaves
+    for (const o of w.openings) {
+      if (o.type === 'opening') continue;
+      if (o.type === 'door' && !(o.style || '').startsWith('slider') && w.kind !== 'exterior') continue;
+      const shp = new THREE.Shape(o.poly.map(([s, z]) => new THREE.Vector2(s, z)));
+      const isEntry = o.type === 'door' && !(o.style || '').startsWith('slider');
+      if (isEntry) {
+        // door slab with an upper glass lite (half-lite entry door)
+        const lite = [[o.s0 + 0.45, o.z0 + (o.z1 - o.z0) * 0.48], [o.s1 - 0.45, o.z0 + (o.z1 - o.z0) * 0.48], [o.s1 - 0.45, o.z1 - 0.45], [o.s0 + 0.45, o.z1 - 0.45]];
+        shp.holes.push(new THREE.Path(lite.map(([s, z]) => new THREE.Vector2(s, z))));
+        const slab = new THREE.ExtrudeGeometry(shp, { depth: 0.15, bevelEnabled: false });
+        slab.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6)));
+        G('glazing').add(tag(new THREE.Mesh(boxUV(slab), M.door), { kind: 'opening', id: o.id, confidence: o.confidence }));
+        const lg = new THREE.ShapeGeometry(new THREE.Shape(lite.map(([s, z]) => new THREE.Vector2(s, z))));
+        lg.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6 + 0.075)));
+        G('glazing').add(tag(new THREE.Mesh(lg, M.glass), { kind: 'opening', id: o.id }, false, false));
+        continue;
+      }
+      const g = new THREE.ShapeGeometry(shp);
+      g.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.5)));
+      G('glazing').add(tag(new THREE.Mesh(g, M.glass), { kind: 'opening', id: o.id, confidence: o.confidence }, false, false));
+    }
+  }
+
+  // ---- Floors ----
+  for (const f of R.floors) {
+    const sh = new THREE.Shape(f.outline.map(([x, y]) => new THREE.Vector2(x, y)));
+    for (const h of f.holes) sh.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: f.thickness, bevelEnabled: false });
+    geo.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, f.z - f.thickness, 0, -1, 0, 0, 0, 0, 0, 1));
+    geo.computeVertexNormals();
+    const room = f.level === 'main' ? 'great' : 'entry';
+    // single-material meshes only (the path tracer mis-assigns multi-material meshes)
+    G(f.level === 'main' ? 'mainFloor' : 'lowerLevel').add(tag(new THREE.Mesh(keepGroup(geo, 0), M.floor(room)), { kind: 'floor', id: f.id, confidence: f.confidence }));
+    G(f.level === 'main' ? 'mainFloor' : 'lowerLevel').add(tag(new THREE.Mesh(keepGroup(geo, 1), M.trim), { kind: 'floor', id: f.id, confidence: f.confidence }));
+    if (f.level === 'main') {
+      // drywall ceiling for the level below (under the main-floor structure)
+      const cg = new THREE.ShapeGeometry(sh); cg.rotateX(-Math.PI / 2); flipFaces(cg); cg.translate(0, f.z - f.thickness - 0.005, 0);
+      G('ceilings').add(tag(new THREE.Mesh(cg, M.ceiling('entry')), { kind: 'ceiling', id: 'lower-ceiling', room: 'entry' }, false, true));
+    }
+  }
+  // per-room floor finishes (great room uses the slab surface itself)
+  for (const r of R.rooms) {
+    if (r.level !== 'main' || r.id === 'great') continue;
+    const g = new THREE.ShapeGeometry(new THREE.Shape(r.polygon.map(([x, y]) => new THREE.Vector2(x, y)))); g.rotateX(-Math.PI / 2); g.translate(0, 0.004, 0);
+    G('mainFloor').add(tag(new THREE.Mesh(g, M.floorOverlay(r.id)), { kind: 'floor', id: 'finish-' + r.id, room: r.id }, false, true));
+  }
+
+  // ---- Stairs: oak treads, painted risers & stringers ----
+  for (const st of R.stairs) {
+    const add = (min, max, z0, z1) => {
+      const g = boxUV(new THREE.BoxGeometry(max[0] - min[0], z1 - z0, max[1] - min[1]));
+      const p = toThree((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (z0 + z1) / 2);
+      for (const [idx, mat] of [[2, M.stair], [[0, 1, 3, 4, 5], M.trim]]) { // oak tread on top, painted risers/stringers
+        const m = new THREE.Mesh(keepGroup(g, idx), mat); m.position.copy(p);
+        G('stairs').add(tag(m, { kind: 'stair', id: st.id, confidence: st.confidence }));
+      }
+    };
+    for (const t of st.treads) add(t.min, t.max, t.base, t.z);
+    for (const l of st.landings) add(l.min, l.max, env.lowerZ, l.z);
+  }
+
+  // ---- Flat ceilings (north rooms) ----
+  for (const r of R.rooms.filter((r) => r.ceiling && r.ceiling.type === 'flat')) {
+    const geo = new THREE.ShapeGeometry(new THREE.Shape(r.polygon.map(([x, y]) => new THREE.Vector2(x, y))));
+    geo.rotateX(-Math.PI / 2); flipFaces(geo); geo.translate(0, r.ceiling.h, 0);
+    G('ceilings').add(tag(new THREE.Mesh(geo, M.ceilingDouble(r.id)), { kind: 'ceiling', id: r.id, room: r.id, confidence: r.confidence }, true, true));
+  }
+
+  // ---- Roof (height field; underside = vaulted ceiling) ----
+  G('roof').add(buildRoof(R, M));
+
+  // ---- Site ----
+  for (const s of R.site) {
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(s.polygon.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: false });
+    geo.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, s.z - 0.2, 0, -1, 0, 0, 0, 0, 0, 1));
+    G('site').add(tag(new THREE.Mesh(geo, M.deck), { kind: 'site', id: s.id, confidence: s.confidence }, true, true));
+  }
+  return { root, groups };
+}
+
+// ------------------------------------------------------------------ openings: sash, mullions, casing, stool
+function edgeBox(parent, a, b, width, depth, zc, offsetSign, material, extend = 0) {
+  // a box lying along edge a→b in wall-local (s,z) plane, `width` across the edge, `depth` in local z, centred at depth zc
+  const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+  if (len < 0.05) return;
+  const nx = -dz / len, nz = dx / len; // left normal (toward polygon interior for CCW polys)
+  const g = boxUV(new THREE.BoxGeometry(len + extend * 2, width, depth));
+  const m = new THREE.Mesh(g, material);
+  m.position.set((a[0] + b[0]) / 2 + nx * width / 2 * offsetSign, (a[1] + b[1]) / 2 + nz * width / 2 * offsetSign, zc);
+  m.rotation.z = Math.atan2(dz, dx);
+  parent.add(m);
+}
+
+function buildOpeningDetail(parent, w, o, interiorSides, M) {
+  const t = w.thickness, P = o.poly, n = P.length;
+  const isSlider = (o.style || '').startsWith('slider');
+  const isWin = o.type === 'window';
+  // sash / frame at the glass plane (windows, sliders, exterior doors)
+  if (isWin || isSlider || (o.type === 'door' && w.kind === 'exterior')) {
+    const fw = isWin ? 0.17 : 0.2;
+    for (let i = 0; i < n; i++) edgeBox(parent, P[i], P[(i + 1) % n], fw, 0.2, t * 0.5, +1, M.frame);
+    if (o.style === 'casement-pair' || isSlider) {
+      const mw = isSlider ? 0.22 : 0.16;
+      const g = boxUV(new THREE.BoxGeometry(mw, o.z1 - o.z0, 0.2)); const m = new THREE.Mesh(g, M.frame);
+      m.position.set(o.at, (o.z0 + o.z1) / 2, t * 0.5); parent.add(m);
+    }
+  }
+  // interior casing (trim) around the opening on each interior face + window stool
+  for (const side of interiorSides) {
+    if (o.level === 'lower' && w.kind === 'exterior') { /* lower level: casing still */ }
+    const zc = side === 'A' ? -0.03 : t + 0.03;
+    const casW = 0.29;
+    for (let i = 0; i < n; i++) {
+      const a = P[i], b = P[(i + 1) % n];
+      const isBottom = Math.abs(a[1] - b[1]) < 1e-3 && a[1] <= o.z0 + 1e-3;
+      if (isBottom && (o.type !== 'window')) continue; // no casing across a door threshold
+      if (isBottom) continue; // windows get a stool + apron instead
+      edgeBox(parent, a, b, casW, 0.06, zc, -1, M.trim, casW);
+    }
+    if (isWin) {
+      const stool = boxUV(new THREE.BoxGeometry(o.width + casW * 2 + 0.2, 0.08, 0.32));
+      const sm = new THREE.Mesh(stool, M.trim); sm.position.set(o.at, o.z0 - 0.04, side === 'A' ? -0.12 : t + 0.12); parent.add(sm);
+      const apron = boxUV(new THREE.BoxGeometry(o.width + casW * 2, 0.3, 0.05)); const am = new THREE.Mesh(apron, M.trim);
+      am.position.set(o.at, o.z0 - 0.08 - 0.15, side === 'A' ? -0.025 : t + 0.025); parent.add(am);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ baseboards along interior faces at main-floor level
+function buildBaseboards(parent, w, interiorSides, R, M) {
+  if (!(w.base <= 0.01 && Math.max(...w.breaks.map((s) => w.topAt(s))) > 0.5)) return;
+  const holes = R.floors.find((f) => f.level === 'main')?.holes || [];
+  const doorGaps = w.openings.filter((o) => o.z0 <= 0.3 && o.z1 > 0.5 && (o.level || 'main') === 'main').map((o) => [o.s0 - 0.3, o.s1 + 0.3]);
+  for (const side of interiorSides) {
+    const sgn = side === 'A' ? 1 : -1;
+    const runs = []; let cur = null;
+    for (let s = 0.05; s <= w.len - 0.05; s += 0.25) {
+      const p = R.wallPoint(w, s, sgn * (w.thickness / 2 + 0.4));
+      const ok = !doorGaps.some(([a, b]) => s > a && s < b) && !holes.some((h) => pip(p, h)) && insideBuilding(p, R);
+      if (ok && !cur) cur = [s, s]; else if (ok) cur[1] = s; else if (cur) { runs.push(cur); cur = null; }
+    }
+    if (cur) runs.push(cur);
+    for (const [a, b] of runs) {
+      const len = b - a + 0.25; if (len < 0.3) continue;
+      const g = boxUV(new THREE.BoxGeometry(len, 0.36, 0.05)); const m = new THREE.Mesh(g, M.trim);
+      m.position.set((a + b) / 2, 0.18, side === 'A' ? -0.025 : w.thickness + 0.025);
+      parent.add(m);
+    }
+  }
+}
+function insideBuilding([x, y], R) { return x > R.env.tExt && x < R.env.W - R.env.tExt && y > R.env.tExt && y < R.env.L - R.env.tExt; }
+function pip([x, y], P) {
+  let inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// ------------------------------------------------------------------ roof
+function buildRoof(R, M) {
+  const env = R.env, ov = env.overhang, step = 0.25;
+  const x0 = -ov, x1 = env.W + ov, y0 = -ov, y1 = env.L + ov;
+  const nx = Math.round((x1 - x0) / step), ny = Math.round((y1 - y0) / step);
+  const make = (off) => {
+    const pos = [], uv = [], idx = [];
+    const cross = R.roof.cross;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const x = x0 + i * step, y = y0 + j * step;
+      const z = R.roofZ(x, y) + off;
+      pos.push(x, z, -y);
+      // texture runs down the slope of whichever plane this point belongs to
+      const zm = env.plateH + R.roof.main.k * (R.roof.main.half - Math.abs(x - R.roof.main.ridgeAt));
+      const onCross = cross && z - off > zm + 1e-4;
+      uv.push(onCross ? x : y, onCross ? y : x);
+    }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  const grp = new THREE.Group();
+  const mu = new THREE.Mesh(make(0), M.ceilingBack); mu.receiveShadow = true; mu.castShadow = false;
+  mu.userData = { kind: 'ceiling', id: 'vault', room: 'great', confidence: 'inferred', baseMat: M.ceilingBack };
+  const mt = new THREE.Mesh(make(env.roofThk), M.roof); mt.castShadow = true; mt.receiveShadow = true;
+  mt.userData = { kind: 'roof', id: 'roof', confidence: 'inferred', baseMat: M.roof };
+  // fascia: close the roof edge
+  mu.name = 'ceilingVault'; mt.name = 'roofTop';
+  grp.add(mu, mt);
+  return grp;
+}
+
+// Kept for the Phase 1 blockout page
+export function defaultMaterials() { return {}; }

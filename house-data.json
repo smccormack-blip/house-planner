@@ -1,0 +1,2675 @@
+{
+  "schema": "home-render/property@1",
+  "meta": {
+    "name": "Hillside house – main floor reconstruction (Phase 1, preliminary)",
+    "units": "ft",
+    "coordinateSystem": "Origin = south-west EXTERIOR corner at main-floor subfloor level. +x = east, +y = north, z = up (0 = top of main-floor subfloor). Wall 'at' values are distances along the wall centerline from its start point to the opening centre.",
+    "confidenceLevels": {
+      "confirmed": "Directly observed and dimensioned from a calibrated reference (stud spacing, truss spacing, or user-supplied).",
+      "inferred": "Observed feature; size/position derived from perspective geometry or standard construction sizes (±0.5–1 ft typical).",
+      "speculative": "Not directly observed or only partly visible; placeholder that must be verified.",
+      "conflict": "Evidence disagrees; needs a tape measurement."
+    },
+    "sources": {
+      "IMG_3619": "Photo – south gable wall from main floor (frontal; 16\" stud spacing used as scale)",
+      "IMG_3620": "Photo – west eave wall (24\" o.c. truss clips used for perspective fit)",
+      "IMG_3621": "Photo – east glass wall / slider to deck (perspective fit, 6'x8' slider assumed)",
+      "IMG_3622": "Photo – looking down the stair well to the lower-level entry",
+      "IMG_3618": "Video walkthrough (45 s). Keyframes in analysis/keyframes named kNN_tSS.S (seconds)."
+    }
+  },
+  "params": {
+    "W": {
+      "value": 26,
+      "label": "Footprint width E–W (exterior)",
+      "confidence": "confirmed",
+      "source": "User (26 ft). Cross-check: IMG_3619 interior width measured 25.8 ft from 16\" studs (≈3% over 25.0 ft expected)"
+    },
+    "L": {
+      "value": 36.5,
+      "label": "Footprint length N–S (exterior)",
+      "confidence": "conflict",
+      "source": "User believes 34 ft. Great room alone measures ~25.5 ft interior; video shows a vestibule + full bath with 60\" shower behind the north partition, which needs ≥ ~9.5 ft. 36.5 ft is the smallest length consistent with both. TAPE-MEASURE REQUIRED."
+    },
+    "tExt": {
+      "value": 0.5,
+      "label": "Exterior wall thickness",
+      "confidence": "inferred",
+      "source": "2x6 framing + ZIP sheathing (deep window jambs in all photos)"
+    },
+    "tInt": {
+      "value": 0.375,
+      "label": "Interior partition thickness",
+      "confidence": "inferred",
+      "source": "2x4 framing + finish"
+    },
+    "gD": {
+      "value": 25.5,
+      "label": "Great room depth (south wall face → north partition face)",
+      "confidence": "inferred",
+      "source": "IMG_3620 truss-clip perspective fit (≥24.8 ft) and IMG_3621 slider-scaled fit (25.7 ft)"
+    },
+    "plateH": {
+      "value": 10.4,
+      "label": "Eave wall plate height (interior)",
+      "confidence": "inferred",
+      "source": "IMG_3619 stud-scaled; matches north partition height from ladder rungs (k26)"
+    },
+    "ridgeH": {
+      "value": 17.4,
+      "label": "Vaulted ceiling peak height (interior)",
+      "confidence": "inferred",
+      "source": "IMG_3619 stud-scaled"
+    },
+    "northCeilH": {
+      "value": 10.3,
+      "label": "North rooms ceiling / partition top",
+      "confidence": "inferred",
+      "source": "k26 ladder rungs (12\" o.c.) + ZIP panel seam"
+    },
+    "f2f": {
+      "value": 9.5,
+      "label": "Floor-to-floor, lower level → main",
+      "confidence": "inferred",
+      "source": "IMG_3619: lower entry door head is 32\" below main floor; 6'-10\" door frame assumed"
+    },
+    "floorThk": {
+      "value": 1.05,
+      "label": "Main floor structure depth",
+      "confidence": "inferred",
+      "source": "TJI 230 I-joists visible from lower level (k06) + 3/4\" AdvanTech"
+    },
+    "winSill": {
+      "value": 3.1,
+      "label": "Typical window sill height",
+      "confidence": "inferred",
+      "source": "IMG_3619 (38\" ±2\")"
+    },
+    "winHead": {
+      "value": 8.2,
+      "label": "Typical window / door head height",
+      "confidence": "inferred",
+      "source": "IMG_3619 south pairs, IMG_3621 slider head"
+    },
+    "roofThk": {
+      "value": 1,
+      "label": "Roof assembly thickness (for blockout)",
+      "confidence": "speculative",
+      "source": "Assumed – exterior roof not observed"
+    },
+    "overhang": {
+      "value": 1,
+      "label": "Roof overhang",
+      "confidence": "speculative",
+      "source": "Assumed – exterior not observed"
+    },
+    "riser": {
+      "value": 0.6333,
+      "label": "Stair riser (f2f / 15)",
+      "confidence": "inferred",
+      "source": "15 risers assumed for 9.5 ft"
+    },
+    "tread": {
+      "value": 0.8333,
+      "label": "Stair tread run (10\")",
+      "confidence": "inferred",
+      "source": "Typical; AdvanTech treads in IMG_3622"
+    },
+    "stairW": {
+      "value": 3,
+      "label": "Stair width",
+      "confidence": "inferred",
+      "source": "IMG_3622 / k08"
+    },
+    "wellE": {
+      "value": 9.7,
+      "label": "Stair-well east edge at south wall (x)",
+      "confidence": "inferred",
+      "source": "IMG_3619 floor edge 15.7 ft from east interior face"
+    },
+    "wellN": {
+      "value": 9.9,
+      "label": "Stair-well north edge (y)",
+      "confidence": "inferred",
+      "source": "IMG_3620 floor edge 9.4 ft from SW interior corner"
+    }
+  },
+  "derived": {
+    "xi0": "tExt",
+    "xi1": "W - tExt",
+    "yi0": "tExt",
+    "yi1": "L - tExt",
+    "yPart": "tExt + gD + tInt/2",
+    "cgY": "tExt + gD/2",
+    "cgHalf": "gD/2",
+    "lowerZ": "-f2f",
+    "landZ": "-f2f + 3*riser",
+    "topFlightX0": "tExt + stairW",
+    "topFlightX1": "tExt + stairW + 11*tread",
+    "northMid": "(yPart + tInt/2 + yi1)/2"
+  },
+  "roof": {
+    "type": "cross-gable",
+    "confidence": "inferred",
+    "note": "Main ridge runs N–S over the full length (gable ends south & north, eave on west & east-north). A cross gable over the great room produces the east glass gable; both ridges assumed equal height (valley seen at SE corner in k10). Interior ceiling of great room is vaulted (scissor trusses).",
+    "main": {
+      "axis": "y",
+      "ridgeAt": "W/2",
+      "from": "0",
+      "to": "L",
+      "eave": "plateH",
+      "ridge": "ridgeH",
+      "halfSpan": "W/2 - tExt"
+    },
+    "cross": {
+      "axis": "x",
+      "ridgeAt": "cgY",
+      "from": "W/2",
+      "to": "W",
+      "eave": "plateH",
+      "ridge": "ridgeH",
+      "halfSpan": "cgHalf"
+    }
+  },
+  "levels": [
+    {
+      "id": "lower",
+      "name": "Lower level (walk-out / entry)",
+      "z": "lowerZ",
+      "ceiling": "-floorThk",
+      "confidence": "speculative",
+      "note": "Only the SW entry, stair and glimpses of a utility/garage area were filmed. Interior layout NOT reconstructed."
+    },
+    {
+      "id": "main",
+      "name": "Main floor",
+      "z": "0",
+      "confidence": "inferred"
+    }
+  ],
+  "walls": [
+    {
+      "id": "ext-S",
+      "name": "South gable wall",
+      "kind": "exterior",
+      "start": [
+        "0",
+        "tExt/2"
+      ],
+      "end": [
+        "W",
+        "tExt/2"
+      ],
+      "thickness": "tExt",
+      "base": "lowerZ",
+      "top": {
+        "type": "gable",
+        "eave": "plateH",
+        "peak": "ridgeH",
+        "peakAt": "W/2",
+        "spanFrom": "tExt",
+        "spanTo": "W - tExt"
+      },
+      "confidence": "confirmed",
+      "source": "IMG_3619"
+    },
+    {
+      "id": "ext-E1",
+      "name": "East glass gable wall",
+      "kind": "exterior",
+      "start": [
+        "W - tExt/2",
+        "0"
+      ],
+      "end": [
+        "W - tExt/2",
+        "yPart"
+      ],
+      "thickness": "tExt",
+      "base": "lowerZ",
+      "top": {
+        "type": "gable",
+        "eave": "plateH",
+        "peak": "ridgeH",
+        "peakAt": "cgY",
+        "spanFrom": "tExt",
+        "spanTo": "tExt + gD"
+      },
+      "confidence": "inferred",
+      "source": "IMG_3621, k09–k13, k22–k24"
+    },
+    {
+      "id": "ext-E2",
+      "name": "East wall (north rooms)",
+      "kind": "exterior",
+      "start": [
+        "W - tExt/2",
+        "yPart"
+      ],
+      "end": [
+        "W - tExt/2",
+        "L"
+      ],
+      "thickness": "tExt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "plateH"
+      },
+      "confidence": "speculative",
+      "source": "Not directly filmed"
+    },
+    {
+      "id": "ext-N",
+      "name": "North gable wall",
+      "kind": "exterior",
+      "start": [
+        "W",
+        "L - tExt/2"
+      ],
+      "end": [
+        "0",
+        "L - tExt/2"
+      ],
+      "thickness": "tExt",
+      "base": "lowerZ",
+      "top": {
+        "type": "gable",
+        "eave": "plateH",
+        "peak": "ridgeH",
+        "peakAt": "W/2",
+        "spanFrom": "tExt",
+        "spanTo": "W - tExt"
+      },
+      "confidence": "inferred",
+      "source": "k26, k32 (gable + high window seen above partition)"
+    },
+    {
+      "id": "ext-W",
+      "name": "West eave wall",
+      "kind": "exterior",
+      "start": [
+        "tExt/2",
+        "L"
+      ],
+      "end": [
+        "tExt/2",
+        "0"
+      ],
+      "thickness": "tExt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "plateH"
+      },
+      "confidence": "confirmed",
+      "source": "IMG_3620 (24\" o.c. truss heels on level top plate)"
+    },
+    {
+      "id": "part-N",
+      "name": "North partition (ZIP-sheathed face)",
+      "kind": "interior",
+      "level": "main",
+      "start": [
+        "tExt",
+        "yPart"
+      ],
+      "end": [
+        "W - tExt",
+        "yPart"
+      ],
+      "thickness": "tInt",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "inferred",
+      "source": "k24, k26, k27, k32"
+    },
+    {
+      "id": "part-VW",
+      "name": "Vestibule/bath west wall",
+      "kind": "interior",
+      "level": "main",
+      "start": [
+        "9.4",
+        "yPart + tInt/2"
+      ],
+      "end": [
+        "9.4",
+        "yi1"
+      ],
+      "thickness": "tInt",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k36 (door opening to the left of bath door)"
+    },
+    {
+      "id": "part-VE",
+      "name": "Vestibule/bath east wall",
+      "kind": "interior",
+      "level": "main",
+      "start": [
+        "15.6",
+        "yPart + tInt/2"
+      ],
+      "end": [
+        "15.6",
+        "yi1"
+      ],
+      "thickness": "tInt",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k38 (bedroom reached to the right of bath door)"
+    },
+    {
+      "id": "part-VB",
+      "name": "Vestibule / bath wall",
+      "kind": "interior",
+      "level": "main",
+      "start": [
+        "9.4 + tInt/2",
+        "yPart + 3.9"
+      ],
+      "end": [
+        "15.6 - tInt/2",
+        "yPart + 3.9"
+      ],
+      "thickness": "tInt",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k26 (second door frame visible through partition opening)"
+    },
+    {
+      "id": "guard-E",
+      "name": "Stair-well guard (east edge)",
+      "kind": "guard",
+      "level": "main",
+      "start": [
+        "wellE",
+        "tExt"
+      ],
+      "end": [
+        "wellE",
+        "wellN - stairW"
+      ],
+      "thickness": "0.3",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "3.0"
+      },
+      "confidence": "speculative",
+      "source": "Edge is currently open (IMG_3619); guard assumed for code"
+    },
+    {
+      "id": "guard-S",
+      "name": "Stair-well guard (top-flight south edge)",
+      "kind": "guard",
+      "level": "main",
+      "start": [
+        "wellE",
+        "wellN - stairW"
+      ],
+      "end": [
+        "topFlightX1",
+        "wellN - stairW"
+      ],
+      "thickness": "0.3",
+      "base": "0",
+      "top": {
+        "type": "flat",
+        "h": "3.0"
+      },
+      "confidence": "inferred",
+      "source": "OSB knee-wall box beside top of stair (k09–k13)"
+    },
+    {
+      "id": "guard-N",
+      "name": "Stair-well half wall (north edge)",
+      "kind": "guard",
+      "level": "main",
+      "start": [
+        "tExt",
+        "wellN + 0.15"
+      ],
+      "end": [
+        "topFlightX1",
+        "wellN + 0.15"
+      ],
+      "thickness": "0.3",
+      "base": "-f2f",
+      "top": {
+        "type": "flat",
+        "h": "3.0"
+      },
+      "confidence": "inferred",
+      "source": "Half wall at k28; drywalled stair skirt wall seen from lower level (k02)"
+    }
+  ],
+  "openings": [
+    {
+      "id": "S-w1",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "W/2 - 7.7",
+      "width": 6,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "confirmed",
+      "source": "IMG_3619"
+    },
+    {
+      "id": "S-w2",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "W/2",
+      "width": 6,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "confirmed",
+      "source": "IMG_3619"
+    },
+    {
+      "id": "S-w3",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "W/2 + 7.7",
+      "width": 6,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "confirmed",
+      "source": "IMG_3619"
+    },
+    {
+      "id": "S-g1",
+      "wall": "ext-S",
+      "type": "window",
+      "style": "fixed",
+      "shape": "pentagon",
+      "at": "W/2",
+      "width": 6,
+      "sill": 12.1,
+      "head": 16.3,
+      "shoulder": 14.9,
+      "confidence": "confirmed",
+      "source": "IMG_3619"
+    },
+    {
+      "id": "S-d1",
+      "wall": "ext-S",
+      "type": "door",
+      "style": "entry-half-lite",
+      "at": "W/2 - 7.7",
+      "width": 3,
+      "sill": "lowerZ",
+      "head": "lowerZ + 6.83",
+      "level": "lower",
+      "confidence": "confirmed",
+      "source": "IMG_3619, IMG_3622 (exterior entry door at lower level, under west pair)"
+    },
+    {
+      "id": "E-w1",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "cgY - 7.9",
+      "width": 6.5,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "inferred",
+      "source": "IMG_3621 perspective fit"
+    },
+    {
+      "id": "E-d1",
+      "wall": "ext-E1",
+      "type": "door",
+      "style": "slider-2-panel",
+      "at": "cgY",
+      "width": 6,
+      "sill": 0,
+      "head": "winHead",
+      "confidence": "inferred",
+      "source": "IMG_3621, k23, k34 (6'x8' assumed; height check 8.3 ft)"
+    },
+    {
+      "id": "E-w2",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "cgY + 7.9",
+      "width": 6.5,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "inferred",
+      "source": "IMG_3621, k22, k24"
+    },
+    {
+      "id": "E-t1",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "fixed",
+      "shape": "rake",
+      "at": "cgY - 7.9",
+      "width": 6.5,
+      "sill": 9.8,
+      "head": "auto",
+      "rakeGap": 0.9,
+      "confidence": "inferred",
+      "source": "IMG_3621 (trapezoid transom, top follows roof)"
+    },
+    {
+      "id": "E-t2",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "fixed",
+      "at": "cgY",
+      "width": 6,
+      "sill": 9.3,
+      "head": 13.1,
+      "confidence": "inferred",
+      "source": "IMG_3621"
+    },
+    {
+      "id": "E-t3",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "fixed",
+      "shape": "rake",
+      "at": "cgY + 7.9",
+      "width": 6.5,
+      "sill": 9.8,
+      "head": "auto",
+      "rakeGap": 0.9,
+      "confidence": "inferred",
+      "source": "IMG_3621"
+    },
+    {
+      "id": "E-g1",
+      "wall": "ext-E1",
+      "type": "window",
+      "style": "fixed",
+      "shape": "pentagon",
+      "at": "cgY",
+      "width": 5,
+      "sill": 13.8,
+      "head": 16.3,
+      "shoulder": 15.2,
+      "confidence": "speculative",
+      "source": "Glass partly visible above centre transom (IMG_3621 top edge, k09)"
+    },
+    {
+      "id": "W-w1",
+      "wall": "ext-W",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "L - 6.8",
+      "width": 5.3,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "inferred",
+      "source": "IMG_3620, IMG_3622, k30"
+    },
+    {
+      "id": "W-w2",
+      "wall": "ext-W",
+      "type": "window",
+      "style": "casement",
+      "at": "L - 20.05",
+      "width": 2.5,
+      "sill": 4,
+      "head": "winHead",
+      "confidence": "inferred",
+      "source": "IMG_3620 (sill raised – likely over kitchen counter)"
+    },
+    {
+      "id": "W-w3",
+      "wall": "ext-W",
+      "type": "window",
+      "style": "unknown",
+      "at": "L - 6.8",
+      "width": 3,
+      "sill": "lowerZ + 3.0",
+      "head": "lowerZ + 6.8",
+      "level": "lower",
+      "confidence": "inferred",
+      "source": "IMG_3622, IMG_3620 lower-left (size speculative)"
+    },
+    {
+      "id": "E-w3",
+      "wall": "ext-E2",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "(L - yPart)/2",
+      "width": 5,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "speculative",
+      "source": "k38–k40 NE room window with mountain view (wall & size assumed)"
+    },
+    {
+      "id": "N-w1",
+      "wall": "ext-N",
+      "type": "window",
+      "style": "casement-pair",
+      "at": "W - 4.7",
+      "width": 5,
+      "sill": "winSill",
+      "head": "winHead",
+      "confidence": "speculative",
+      "source": "k42–k43 NW room window (wall & size assumed)"
+    },
+    {
+      "id": "N-g1",
+      "wall": "ext-N",
+      "type": "window",
+      "style": "double-hung",
+      "at": "W/2",
+      "width": 2.5,
+      "sill": 11.4,
+      "head": 14.6,
+      "confidence": "inferred",
+      "source": "k26, k32 (high gable window above partition; size estimated)"
+    },
+    {
+      "id": "P-o1",
+      "wall": "part-N",
+      "type": "opening",
+      "style": "cased-opening",
+      "at": "12.5 - tExt",
+      "width": 3.5,
+      "sill": 0,
+      "head": 8.3,
+      "confidence": "inferred",
+      "source": "k26, k32 (position left of centre estimated)"
+    },
+    {
+      "id": "VB-d1",
+      "wall": "part-VB",
+      "type": "door",
+      "style": "interior",
+      "at": "(15.6 - 9.4 - tInt)/2",
+      "width": 2.67,
+      "sill": 0,
+      "head": 6.83,
+      "confidence": "speculative",
+      "source": "k26, k36"
+    },
+    {
+      "id": "VW-d1",
+      "wall": "part-VW",
+      "type": "door",
+      "style": "interior",
+      "at": "2.0",
+      "width": 2.67,
+      "sill": 0,
+      "head": 6.83,
+      "confidence": "speculative",
+      "source": "k36"
+    },
+    {
+      "id": "VE-d1",
+      "wall": "part-VE",
+      "type": "door",
+      "style": "interior",
+      "at": "2.0",
+      "width": 2.67,
+      "sill": 0,
+      "head": 6.83,
+      "confidence": "speculative",
+      "source": "k38"
+    }
+  ],
+  "floors": [
+    {
+      "id": "floor-main",
+      "level": "main",
+      "z": "0",
+      "thickness": "floorThk",
+      "outline": [
+        [
+          "tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "L - tExt"
+        ],
+        [
+          "tExt",
+          "L - tExt"
+        ]
+      ],
+      "holes": [
+        [
+          [
+            "tExt",
+            "tExt"
+          ],
+          [
+            "wellE",
+            "tExt"
+          ],
+          [
+            "wellE",
+            "wellN - stairW"
+          ],
+          [
+            "topFlightX1",
+            "wellN - stairW"
+          ],
+          [
+            "topFlightX1",
+            "wellN"
+          ],
+          [
+            "tExt",
+            "wellN"
+          ]
+        ]
+      ],
+      "confidence": "inferred",
+      "source": "IMG_3619 floor edges; IMG_3620"
+    },
+    {
+      "id": "floor-lower",
+      "level": "lower",
+      "z": "lowerZ",
+      "thickness": "0.33",
+      "outline": [
+        [
+          "tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "L - tExt"
+        ],
+        [
+          "tExt",
+          "L - tExt"
+        ]
+      ],
+      "holes": [],
+      "confidence": "speculative",
+      "source": "Assumed same footprint as main floor"
+    }
+  ],
+  "stairs": [
+    {
+      "id": "stair-1",
+      "name": "L-stair, entry → main floor",
+      "confidence": "inferred",
+      "source": "IMG_3622, k02–k13 (top flight rises east; turn at west wall; exact winder/landing layout unverified)",
+      "flights": [
+        {
+          "id": "bottom",
+          "start": [
+            "tExt",
+            "wellN - stairW - 2*tread"
+          ],
+          "dir": [
+            0,
+            1
+          ],
+          "width": "stairW",
+          "widthDir": [
+            1,
+            0
+          ],
+          "risers": 3,
+          "baseZ": "lowerZ"
+        },
+        {
+          "id": "top",
+          "start": [
+            "topFlightX0",
+            "wellN - stairW"
+          ],
+          "dir": [
+            1,
+            0
+          ],
+          "width": "stairW",
+          "widthDir": [
+            0,
+            1
+          ],
+          "risers": 12,
+          "baseZ": "landZ"
+        }
+      ],
+      "landings": [
+        {
+          "rect": [
+            [
+              "tExt",
+              "wellN - stairW"
+            ],
+            [
+              "topFlightX0",
+              "wellN"
+            ]
+          ],
+          "z": "landZ"
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "great",
+      "name": "Great room (living / dining / kitchen)",
+      "level": "main",
+      "polygon": [
+        [
+          "tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "yPart - tInt/2"
+        ],
+        [
+          "tExt",
+          "yPart - tInt/2"
+        ]
+      ],
+      "ceiling": {
+        "type": "vault"
+      },
+      "confidence": "inferred",
+      "note": "Kitchen run probable along west wall between stair well and partition: cabinet blocking at counter/upper heights, raised-sill window and drain/vent stub-outs (IMG_3620)."
+    },
+    {
+      "id": "vest",
+      "name": "Vestibule",
+      "level": "main",
+      "polygon": [
+        [
+          "9.4 + tInt/2",
+          "yPart + tInt/2"
+        ],
+        [
+          "15.6 - tInt/2",
+          "yPart + tInt/2"
+        ],
+        [
+          "15.6 - tInt/2",
+          "yPart + 3.9 - tInt/2"
+        ],
+        [
+          "9.4 + tInt/2",
+          "yPart + 3.9 - tInt/2"
+        ]
+      ],
+      "ceiling": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative"
+    },
+    {
+      "id": "bath",
+      "name": "Bathroom (60\" one-piece shower on north wall)",
+      "level": "main",
+      "polygon": [
+        [
+          "9.4 + tInt/2",
+          "yPart + 3.9 + tInt/2"
+        ],
+        [
+          "15.6 - tInt/2",
+          "yPart + 3.9 + tInt/2"
+        ],
+        [
+          "15.6 - tInt/2",
+          "yi1"
+        ],
+        [
+          "9.4 + tInt/2",
+          "yi1"
+        ]
+      ],
+      "ceiling": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k36, k41 (shower against insulated exterior wall; toilet flange in front-left)"
+    },
+    {
+      "id": "roomW",
+      "name": "Room NW",
+      "level": "main",
+      "polygon": [
+        [
+          "tExt",
+          "yPart + tInt/2"
+        ],
+        [
+          "9.4 - tInt/2",
+          "yPart + tInt/2"
+        ],
+        [
+          "9.4 - tInt/2",
+          "yi1"
+        ],
+        [
+          "tExt",
+          "yi1"
+        ]
+      ],
+      "ceiling": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k42–k44"
+    },
+    {
+      "id": "roomE",
+      "name": "Room NE",
+      "level": "main",
+      "polygon": [
+        [
+          "15.6 + tInt/2",
+          "yPart + tInt/2"
+        ],
+        [
+          "W - tExt",
+          "yPart + tInt/2"
+        ],
+        [
+          "W - tExt",
+          "yi1"
+        ],
+        [
+          "15.6 + tInt/2",
+          "yi1"
+        ]
+      ],
+      "ceiling": {
+        "type": "flat",
+        "h": "northCeilH"
+      },
+      "confidence": "speculative",
+      "source": "k38–k40"
+    },
+    {
+      "id": "entry",
+      "name": "Entry / stair hall (lower level, double height)",
+      "level": "lower",
+      "polygon": [
+        [
+          "tExt",
+          "tExt"
+        ],
+        [
+          "wellE",
+          "tExt"
+        ],
+        [
+          "wellE",
+          "wellN - stairW"
+        ],
+        [
+          "tExt",
+          "wellN - stairW"
+        ]
+      ],
+      "confidence": "inferred",
+      "source": "IMG_3622"
+    }
+  ],
+  "site": [
+    {
+      "id": "deck-E",
+      "name": "East deck (main-floor level)",
+      "polygon": [
+        [
+          "W",
+          "3"
+        ],
+        [
+          "W + 10",
+          "3"
+        ],
+        [
+          "W + 10",
+          "24"
+        ],
+        [
+          "W",
+          "24"
+        ]
+      ],
+      "z": "0",
+      "confidence": "speculative",
+      "source": "Deck surface visible through slider (IMG_3621, k23, k34); extent unknown"
+    }
+  ],
+  "materials": {
+    "defaults": {
+      "floor": "hardwood-light-oak",
+      "walls": "drywall-white",
+      "ceiling": "drywall-white"
+    },
+    "observedAsBuilt": [
+      "Exterior walls: 2x framing with LSL (TimberStrand) posts/studs, brown Huber ZIP System sheathing visible from inside",
+      "North partition: red/maroon ZIP System panels on the great-room face (unusual for an interior wall – see docs)",
+      "Main floor: AdvanTech subfloor with taped seams",
+      "Windows: wood-interior casement pairs; 2-panel wood sliding patio door to east deck",
+      "Lower level: drywall on stair skirt; TJI 230 I-joists above"
+    ]
+  },
+  "objectsNote": "Placed objects are design choices (starter arrangement), not observed architecture.",
+  "objects": [
+    {
+      "id": "k-base",
+      "type": "baseCabinets",
+      "name": "Kitchen base run",
+      "level": "main",
+      "x": 1.54,
+      "y": 17.46,
+      "z": 0,
+      "rot": 90,
+      "w": 12.92,
+      "d": 2.08,
+      "h": 3
+    },
+    {
+      "id": "k-upper",
+      "type": "upperCabinets",
+      "name": "Upper cabinets",
+      "level": "main",
+      "x": 1.05,
+      "y": 14.8,
+      "z": 4.5,
+      "rot": 90,
+      "w": 7.6,
+      "d": 1.1,
+      "h": 2.5
+    },
+    {
+      "id": "k-fridge",
+      "type": "fridge",
+      "name": "Refrigerator (ice-maker line on partition)",
+      "level": "main",
+      "x": 9.05,
+      "y": 24.75,
+      "z": 0,
+      "rot": 0,
+      "w": 3,
+      "d": 2.5,
+      "h": 6
+    },
+    {
+      "id": "k-range",
+      "type": "range",
+      "name": "Range / cooktop",
+      "level": "main",
+      "x": 6.25,
+      "y": 24.95,
+      "z": 0,
+      "rot": 0,
+      "w": 2.5,
+      "d": 2.1,
+      "h": 3
+    },
+    {
+      "id": "k-base2",
+      "type": "baseCabinets",
+      "name": "Base cabinets (north return)",
+      "level": "main",
+      "x": 2.75,
+      "y": 24.96,
+      "z": 0,
+      "rot": 0,
+      "w": 4.5,
+      "d": 2.08,
+      "h": 3
+    },
+    {
+      "id": "k-island",
+      "type": "island",
+      "name": "Kitchen island",
+      "level": "main",
+      "x": 7.83,
+      "y": 17.5,
+      "z": 0,
+      "rot": 90,
+      "w": 6,
+      "d": 3,
+      "h": 3
+    },
+    {
+      "id": "k-stool1",
+      "type": "barStool",
+      "name": "Counter stool",
+      "level": "main",
+      "x": 10.4,
+      "y": 15.5,
+      "z": 0,
+      "rot": 90,
+      "w": 1.4,
+      "d": 1.4,
+      "h": 2.5
+    },
+    {
+      "id": "k-stool2",
+      "type": "barStool",
+      "name": "Counter stool",
+      "level": "main",
+      "x": 10.4,
+      "y": 17.5,
+      "z": 0,
+      "rot": 90,
+      "w": 1.4,
+      "d": 1.4,
+      "h": 2.5
+    },
+    {
+      "id": "k-stool3",
+      "type": "barStool",
+      "name": "Counter stool",
+      "level": "main",
+      "x": 10.4,
+      "y": 19.5,
+      "z": 0,
+      "rot": 90,
+      "w": 1.4,
+      "d": 1.4,
+      "h": 2.5
+    },
+    {
+      "id": "d-table",
+      "type": "diningTable",
+      "name": "Dining table",
+      "level": "main",
+      "x": 17.5,
+      "y": 21,
+      "z": 0,
+      "rot": 0,
+      "w": 6,
+      "d": 3.25,
+      "h": 2.5
+    },
+    {
+      "id": "d-ch1",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 15.5,
+      "y": 23.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "d-ch2",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 17.5,
+      "y": 23.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "d-ch3",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 19.5,
+      "y": 23.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "d-ch4",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 15.5,
+      "y": 18.8,
+      "z": 0,
+      "rot": 180,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "d-ch5",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 17.5,
+      "y": 18.8,
+      "z": 0,
+      "rot": 180,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "d-ch6",
+      "type": "chair",
+      "name": "Dining chair",
+      "level": "main",
+      "x": 19.5,
+      "y": 18.8,
+      "z": 0,
+      "rot": 180,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8
+    },
+    {
+      "id": "l-rug",
+      "type": "rug",
+      "name": "Area rug",
+      "level": "main",
+      "x": 19.5,
+      "y": 8,
+      "z": 0,
+      "rot": 90,
+      "w": 8,
+      "d": 10,
+      "h": 0.04
+    },
+    {
+      "id": "l-sofa",
+      "type": "sofa",
+      "name": "Sofa",
+      "level": "main",
+      "x": 19.5,
+      "y": 12.3,
+      "z": 0,
+      "rot": 0,
+      "w": 7,
+      "d": 3.1,
+      "h": 2.8
+    },
+    {
+      "id": "l-coffee",
+      "type": "coffeeTable",
+      "name": "Coffee table",
+      "level": "main",
+      "x": 19.5,
+      "y": 9,
+      "z": 0,
+      "rot": 0,
+      "w": 4,
+      "d": 2,
+      "h": 1.4
+    },
+    {
+      "id": "l-plant",
+      "type": "plant",
+      "name": "Floor plant",
+      "level": "main",
+      "x": 24.4,
+      "y": 1.6,
+      "z": 0,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 4.5
+    },
+    {
+      "id": "b1-bed",
+      "type": "bedQueen",
+      "name": "Queen bed",
+      "level": "main",
+      "x": 20.65,
+      "y": 32.5,
+      "z": 0,
+      "rot": 0,
+      "w": 5.25,
+      "d": 7,
+      "h": 2
+    },
+    {
+      "id": "b1-ns1",
+      "type": "nightstand",
+      "name": "Nightstand",
+      "level": "main",
+      "x": 16.95,
+      "y": 35.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.8,
+      "d": 1.4,
+      "h": 2.1
+    },
+    {
+      "id": "b1-ns2",
+      "type": "nightstand",
+      "name": "Nightstand",
+      "level": "main",
+      "x": 24.35,
+      "y": 35.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.8,
+      "d": 1.4,
+      "h": 2.1
+    },
+    {
+      "id": "b2-bed",
+      "type": "bedFull",
+      "name": "Full bed",
+      "level": "main",
+      "x": 4.85,
+      "y": 32.7,
+      "z": 0,
+      "rot": 0,
+      "w": 4.6,
+      "d": 6.6,
+      "h": 2
+    },
+    {
+      "id": "b2-ns",
+      "type": "nightstand",
+      "name": "Nightstand",
+      "level": "main",
+      "x": 1.55,
+      "y": 35.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.8,
+      "d": 1.4,
+      "h": 2.1
+    },
+    {
+      "id": "ba-shower",
+      "type": "showerUnit",
+      "name": "Shower (one-piece)",
+      "level": "main",
+      "x": 12.5,
+      "y": 34.6,
+      "z": 0,
+      "rot": 0,
+      "w": 5,
+      "d": 2.8,
+      "h": 6.3
+    },
+    {
+      "id": "ba-toilet",
+      "type": "toilet",
+      "name": "Toilet",
+      "level": "main",
+      "x": 10.8,
+      "y": 31.6,
+      "z": 0,
+      "rot": 90,
+      "w": 1.6,
+      "d": 2.4,
+      "h": 2.6
+    },
+    {
+      "id": "ba-vanity",
+      "type": "vanity",
+      "name": "Vanity",
+      "level": "main",
+      "x": 14.5,
+      "y": 31.6,
+      "z": 0,
+      "rot": -90,
+      "w": 3,
+      "d": 1.8,
+      "h": 2.8
+    },
+    {
+      "id": "g-person",
+      "type": "person",
+      "name": "Scale figure",
+      "level": "main",
+      "x": 23.6,
+      "y": 16.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.5,
+      "d": 0.9,
+      "h": 5.75
+    },
+    {
+      "id": "lt-liv1",
+      "type": "gimbal",
+      "name": "Living gimbal",
+      "category": "light",
+      "level": "main",
+      "group": "g-living",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1000,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 16,
+      "y": 5,
+      "z": 0,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.5,
+      "h": 0.1
+    },
+    {
+      "id": "lt-liv2",
+      "type": "gimbal",
+      "name": "Living gimbal",
+      "category": "light",
+      "level": "main",
+      "group": "g-living",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1000,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 22.5,
+      "y": 5,
+      "z": 0,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.5,
+      "h": 0.1
+    },
+    {
+      "id": "lt-liv3",
+      "type": "gimbal",
+      "name": "Living gimbal",
+      "category": "light",
+      "level": "main",
+      "group": "g-living",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1000,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 16,
+      "y": 10.5,
+      "z": 0,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.5,
+      "h": 0.1
+    },
+    {
+      "id": "lt-liv4",
+      "type": "gimbal",
+      "name": "Living gimbal",
+      "category": "light",
+      "level": "main",
+      "group": "g-living",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1000,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 22.5,
+      "y": 10.5,
+      "z": 0,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.5,
+      "h": 0.1
+    },
+    {
+      "id": "lt-kit1",
+      "type": "recessed4",
+      "name": "Kitchen downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-kitchen",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 700,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 3.2,
+      "y": 13,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-kit2",
+      "type": "recessed4",
+      "name": "Kitchen downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-kitchen",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 700,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 3.2,
+      "y": 17,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-kit3",
+      "type": "recessed4",
+      "name": "Kitchen downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-kitchen",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 700,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 3.2,
+      "y": 21,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-kit4",
+      "type": "recessed4",
+      "name": "Kitchen downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-kitchen",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 700,
+      "cct": 3000,
+      "beam": 40,
+      "tilt": 0,
+      "aim": 0,
+      "x": 6.25,
+      "y": 23.4,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-isl1",
+      "type": "pendant",
+      "name": "Island pendant",
+      "category": "light",
+      "level": "main",
+      "group": "g-island",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 600,
+      "cct": 2700,
+      "bottom": 6,
+      "x": 7.83,
+      "y": 15.5,
+      "z": 0,
+      "rot": 0,
+      "w": 1.1,
+      "d": 1.1,
+      "h": 0.8
+    },
+    {
+      "id": "lt-isl2",
+      "type": "pendant",
+      "name": "Island pendant",
+      "category": "light",
+      "level": "main",
+      "group": "g-island",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 600,
+      "cct": 2700,
+      "bottom": 6,
+      "x": 7.83,
+      "y": 17.5,
+      "z": 0,
+      "rot": 0,
+      "w": 1.1,
+      "d": 1.1,
+      "h": 0.8
+    },
+    {
+      "id": "lt-isl3",
+      "type": "pendant",
+      "name": "Island pendant",
+      "category": "light",
+      "level": "main",
+      "group": "g-island",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 600,
+      "cct": 2700,
+      "bottom": 6,
+      "x": 7.83,
+      "y": 19.5,
+      "z": 0,
+      "rot": 0,
+      "w": 1.1,
+      "d": 1.1,
+      "h": 0.8
+    },
+    {
+      "id": "lt-ucab",
+      "type": "strip",
+      "name": "Under-cabinet strip",
+      "category": "light",
+      "level": "main",
+      "group": "g-undercab",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1100,
+      "cct": 3000,
+      "x": 1.45,
+      "y": 14.8,
+      "z": 4.45,
+      "rot": 90,
+      "w": 7.4,
+      "d": 0.1,
+      "h": 0.05
+    },
+    {
+      "id": "lt-din",
+      "type": "pendantLinear",
+      "name": "Dining linear pendant",
+      "category": "light",
+      "level": "main",
+      "group": "g-dining",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 2200,
+      "cct": 2700,
+      "bottom": 5.5,
+      "x": 17.5,
+      "y": 21,
+      "z": 0,
+      "rot": 0,
+      "w": 4,
+      "d": 0.45,
+      "h": 0.25
+    },
+    {
+      "id": "lt-flamp",
+      "type": "floorLamp",
+      "name": "Floor lamp",
+      "category": "light",
+      "level": "main",
+      "group": "g-lamps",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1100,
+      "cct": 2700,
+      "x": 23.9,
+      "y": 13.2,
+      "z": 0,
+      "rot": 0,
+      "w": 1.4,
+      "d": 1.4,
+      "h": 5.3
+    },
+    {
+      "id": "lt-tl1",
+      "type": "tableLamp",
+      "name": "Bedside lamp",
+      "category": "light",
+      "level": "main",
+      "group": "g-lamps",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 500,
+      "cct": 2700,
+      "x": 16.95,
+      "y": 35.2,
+      "z": 2.1,
+      "rot": 0,
+      "w": 1.15,
+      "d": 1.15,
+      "h": 2
+    },
+    {
+      "id": "lt-tl2",
+      "type": "tableLamp",
+      "name": "Bedside lamp",
+      "category": "light",
+      "level": "main",
+      "group": "g-lamps",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 500,
+      "cct": 2700,
+      "x": 24.35,
+      "y": 35.2,
+      "z": 2.1,
+      "rot": 0,
+      "w": 1.15,
+      "d": 1.15,
+      "h": 2
+    },
+    {
+      "id": "lt-tl3",
+      "type": "tableLamp",
+      "name": "Bedside lamp",
+      "category": "light",
+      "level": "main",
+      "group": "g-lamps",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 500,
+      "cct": 2700,
+      "x": 1.55,
+      "y": 35.2,
+      "z": 2.1,
+      "rot": 0,
+      "w": 1.15,
+      "d": 1.15,
+      "h": 2
+    },
+    {
+      "id": "lt-sc1",
+      "type": "sconce",
+      "name": "Entry sconce",
+      "category": "light",
+      "level": "lower",
+      "group": "g-stair",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 450,
+      "cct": 2700,
+      "height": 6,
+      "wall": "ext-W",
+      "at": 33.5,
+      "side": 1,
+      "x": 0.5,
+      "y": 3,
+      "z": 0,
+      "rot": 0,
+      "w": 0.45,
+      "d": 0.4,
+      "h": 0.9
+    },
+    {
+      "id": "lt-sc2",
+      "type": "sconce",
+      "name": "Stair landing sconce",
+      "category": "light",
+      "level": "lower",
+      "group": "g-stair",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 450,
+      "cct": 2700,
+      "height": 9,
+      "wall": "ext-W",
+      "at": 28.1,
+      "side": 1,
+      "x": 0.5,
+      "y": 8.4,
+      "z": 0,
+      "rot": 0,
+      "w": 0.45,
+      "d": 0.4,
+      "h": 0.9
+    },
+    {
+      "id": "lt-bvan",
+      "type": "vanityBar",
+      "name": "Vanity light",
+      "category": "light",
+      "level": "main",
+      "group": "g-bath",
+      "on": true,
+      "dim": 1,
+      "lamps": 3,
+      "lumens": 1600,
+      "cct": 3000,
+      "height": 6.75,
+      "wall": "part-VE",
+      "at": 5.225,
+      "side": 1,
+      "x": 15.4,
+      "y": 31.6,
+      "z": 0,
+      "rot": 0,
+      "w": 2.5,
+      "d": 0.35,
+      "h": 0.4
+    },
+    {
+      "id": "lt-bath",
+      "type": "recessed4",
+      "name": "Bath downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-bath",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 700,
+      "cct": 3000,
+      "beam": 60,
+      "tilt": 0,
+      "aim": 0,
+      "x": 12.5,
+      "y": 32,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-shwr",
+      "type": "recessed4",
+      "name": "Shower downlight (wet-rated)",
+      "category": "light",
+      "level": "main",
+      "group": "g-bath",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 600,
+      "cct": 3000,
+      "beam": 60,
+      "tilt": 0,
+      "aim": 0,
+      "x": 12.5,
+      "y": 34.6,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-vest",
+      "type": "recessed4",
+      "name": "Vestibule downlight",
+      "category": "light",
+      "level": "main",
+      "group": "g-vest",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 650,
+      "cct": 3000,
+      "beam": 60,
+      "tilt": 0,
+      "aim": 0,
+      "x": 12.5,
+      "y": 28.3,
+      "z": 0,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.1
+    },
+    {
+      "id": "lt-ne",
+      "type": "flush",
+      "name": "Bedroom ceiling light",
+      "category": "light",
+      "level": "main",
+      "group": "g-roomne",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1400,
+      "cct": 3000,
+      "x": 20.65,
+      "y": 30,
+      "z": 0,
+      "rot": 0,
+      "w": 1.25,
+      "d": 1.25,
+      "h": 0.35
+    },
+    {
+      "id": "lt-nw",
+      "type": "flush",
+      "name": "Bedroom ceiling light",
+      "category": "light",
+      "level": "main",
+      "group": "g-roomnw",
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "lumens": 1400,
+      "cct": 3000,
+      "x": 4.85,
+      "y": 30,
+      "z": 0,
+      "rot": 0,
+      "w": 1.25,
+      "d": 1.25,
+      "h": 0.35
+    },
+    {
+      "id": "el-sw1",
+      "type": "switch",
+      "name": "Switch – living cans",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-living",
+      "wall": "part-N",
+      "at": 14.2,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw2",
+      "type": "switch",
+      "name": "Switch – dining pendant",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-dining",
+      "wall": "part-N",
+      "at": 14.55,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw3",
+      "type": "switch",
+      "name": "Switch – kitchen downlights",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-kitchen",
+      "wall": "part-N",
+      "at": 14.9,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw4",
+      "type": "switch",
+      "name": "Switch – island pendants",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-island",
+      "wall": "part-N",
+      "at": 15.25,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw5",
+      "type": "switch",
+      "name": "Switch – stair & entry",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-stair",
+      "wall": "ext-W",
+      "at": 25.9,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw6",
+      "type": "switch",
+      "name": "Switch – vestibule",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-vest",
+      "wall": "part-N",
+      "at": 14.1,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw7",
+      "type": "switch",
+      "name": "Switch – room NE",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-roomne",
+      "wall": "part-VE",
+      "at": 3.7,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw8",
+      "type": "switch",
+      "name": "Switch – room NW",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-roomnw",
+      "wall": "part-VW",
+      "at": 3.7,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-sw9",
+      "type": "switch",
+      "name": "Switch – bath",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 4,
+      "device": "Dimmer",
+      "controls": "g-bath",
+      "wall": "part-VE",
+      "at": 3.9,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-k1",
+      "type": "outletGFCI",
+      "name": "Counter outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 3.5,
+      "device": "GFCI 20A",
+      "wall": "ext-W",
+      "at": 23.5,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-k2",
+      "type": "outletGFCI",
+      "name": "Counter outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 3.5,
+      "device": "GFCI 20A",
+      "wall": "ext-W",
+      "at": 18.5,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-k3",
+      "type": "outletGFCI",
+      "name": "Counter outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 3.5,
+      "device": "GFCI 20A",
+      "wall": "ext-W",
+      "at": 14.3,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-rng",
+      "type": "outlet240",
+      "name": "Range outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 0.5,
+      "device": "240V 50A",
+      "wall": "part-N",
+      "at": 5.75,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.37,
+      "d": 0.04,
+      "h": 0.37
+    },
+    {
+      "id": "el-frg",
+      "type": "outlet",
+      "name": "Fridge outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 3.8,
+      "device": "Duplex 15A",
+      "wall": "part-N",
+      "at": 8.55,
+      "side": -1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-l1",
+      "type": "outlet",
+      "name": "Outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 1.33,
+      "device": "Duplex 15A",
+      "wall": "ext-E1",
+      "at": 23.3,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-l2",
+      "type": "outlet",
+      "name": "Outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 1.33,
+      "device": "Duplex 15A",
+      "wall": "ext-S",
+      "at": 15,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-l3",
+      "type": "outlet",
+      "name": "Outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 1.33,
+      "device": "Duplex 15A",
+      "wall": "ext-S",
+      "at": 23.8,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-ne1",
+      "type": "outlet",
+      "name": "Outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 1.33,
+      "device": "Duplex 15A",
+      "wall": "ext-E2",
+      "at": 2,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-nw1",
+      "type": "outlet",
+      "name": "Outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 1.33,
+      "device": "Duplex 15A",
+      "wall": "ext-W",
+      "at": 6.5,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    },
+    {
+      "id": "el-b1",
+      "type": "outletGFCI",
+      "name": "Bath outlet",
+      "category": "electrical",
+      "level": "main",
+      "group": null,
+      "on": true,
+      "dim": 1,
+      "lamps": 1,
+      "height": 3.5,
+      "device": "GFCI 20A",
+      "wall": "part-VE",
+      "at": 6.4,
+      "side": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "w": 0.23,
+      "d": 0.04,
+      "h": 0.375
+    }
+  ],
+  "lighting": {
+    "note": "Lighting groups behave like circuits/scenes: each fixture belongs to one group; switches control a group.",
+    "groups": [
+      {
+        "id": "g-living",
+        "name": "Living downlights",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-dining",
+        "name": "Dining pendant",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-kitchen",
+        "name": "Kitchen downlights",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-island",
+        "name": "Island pendants",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-undercab",
+        "name": "Under-cabinet",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-lamps",
+        "name": "Plug-in lamps",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-stair",
+        "name": "Entry & stair",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-vest",
+        "name": "Vestibule",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-bath",
+        "name": "Bath",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-roomne",
+        "name": "Room NE",
+        "on": true,
+        "dim": 1
+      },
+      {
+        "id": "g-roomnw",
+        "name": "Room NW",
+        "on": true,
+        "dim": 1
+      }
+    ],
+    "targets": {
+      "great": [
+        10,
+        20
+      ],
+      "vest": [
+        5,
+        10
+      ],
+      "bath": [
+        20,
+        30
+      ],
+      "entry": [
+        5,
+        10
+      ],
+      "roomW": [
+        10,
+        20
+      ],
+      "roomE": [
+        10,
+        20
+      ]
+    },
+    "zones": [
+      {
+        "id": "z-kitchen",
+        "name": "Kitchen work area",
+        "polygon": [
+          [
+            0.5,
+            10.5
+          ],
+          [
+            10.6,
+            10.5
+          ],
+          [
+            10.6,
+            26
+          ],
+          [
+            0.5,
+            26
+          ]
+        ],
+        "target": [
+          30,
+          50
+        ]
+      },
+      {
+        "id": "z-dining",
+        "name": "Dining table",
+        "polygon": [
+          [
+            14.5,
+            19.4
+          ],
+          [
+            20.5,
+            19.4
+          ],
+          [
+            20.5,
+            22.6
+          ],
+          [
+            14.5,
+            22.6
+          ]
+        ],
+        "target": [
+          20,
+          30
+        ]
+      },
+      {
+        "id": "z-living",
+        "name": "Living seating",
+        "polygon": [
+          [
+            15,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            24,
+            14
+          ],
+          [
+            15,
+            14
+          ]
+        ],
+        "target": [
+          10,
+          20
+        ]
+      }
+    ]
+  },
+  "location": {
+    "lat": 44.5,
+    "lng": -72.9,
+    "northOffset": 0,
+    "note": "Approximate location (rounded to ~10 km) from the video's GPS metadata; used only to compute sun angles. Model +y is assumed to be true north — adjust northOffset if the house is rotated."
+  }
+}
