@@ -105,7 +105,7 @@ export function proposeElectrical(doc, R, fctx) {
       note: 'First-pass plan generated from the placed devices. Subpanel on the first-floor east wall near the NE corner, per site photos — adjust the exact spot if needed.',
       panel: { name: 'Subpanel — Siemens 100 A', amps: 100, spaces: 24, level: 'lower', wall: ext.id, at: Math.min(ext.len - 1.5, 6.3), side: 1, height: 4.5, placeholder: false },
       circuits: C,
-      settings: { receptacleRun: 2.0, switchRun: 5.0, slack: 0.67 },
+      settings: { receptacleRun: 1.6, switchRun: 5.0, slack: 0.67 }, // receptacle runs ~19" up, as roughed in
     },
   };
 }
@@ -226,7 +226,7 @@ function chainOrder(panel, nodes) {
 // ------------------------------------------------------------------ everything
 export function computeWiring(doc, R, framing, fctx) {
   const E = doc.electrical || { circuits: [], panel: null, settings: {} };
-  const S = { receptacleRun: 2.0, switchRun: 5.0, slack: 0.67, ...(E.settings || {}) };
+  const S = { receptacleRun: 1.6, switchRun: 5.0, slack: 0.67, ...(E.settings || {}) };
   const devices = locateDevices(doc, R, fctx);
   const panel = locatePanel(doc, R);
   const byCircuit = new Map(E.circuits.map((c) => [c.id, []]));

@@ -52,12 +52,12 @@ export function installFramingUI(UI) {
     this.framingWall ??= wallsList[0]?.id;
     const pick = v.framingPick;
     pane.innerHTML = `<h3>Framing & wiring</h3>
-      <div class="sub">Auto-framed from the model: 16" o.c. studs, king/jack studs, headers, sills and cripples at every opening, rim boards, floor I-joists and 24" o.c. rafters. Use it to plan boxes and cable runs; correct it against the framing plan and photos as you go.</div>
+      <div class="sub">Auto-framed from the model: 16" o.c. studs, king/jack studs, headers, sills and cripples at every opening, rim boards, TJI 250 floor joists on the girder, and 24" o.c. vault trusses (sloped ceiling). Use it to plan boxes and cable runs; correct it against the framing plan and photos as you go.</div>
       <div class="fr-layers">
         ${[['walls', 'Walls'], ['floors', 'Floor joists'], ['roof', 'Roof'], ['wiring', 'Wiring'], ['ghost', 'Ghost walls']].map(([k, l]) => `<button class="chip ${L[k] ? 'on' : ''}" data-layer="${k}">${l}</button>`).join('')}
       </div>
       <div class="fr-legend">${Object.entries(MEMBER_TYPES).filter(([k]) => F?.members.some((m) => m.type === k)).map(([k, t]) => `<span><i style="background:${hex(t.color)}"></i>${esc(t.label)}</span>`).join('')}</div>
-      <p class="fr-small" style="margin-top:8px">${nStuds} studs · ${F?.members.filter((m) => m.type === 'header').length || 0} headers · ${F?.members.filter((m) => m.type === 'joist').length || 0} joists · ${F?.members.filter((m) => m.type === 'rafter').length || 0} rafters. Floor joists are assumed to span east–west — confirm the direction and any beam. Click any member for details.</p>
+      <p class="fr-small" style="margin-top:8px">${nStuds} studs · ${F?.members.filter((m) => m.type === 'header').length || 0} headers · ${F?.members.filter((m) => m.type === 'joist').length || 0} joists · ${F?.members.filter((m) => m.type === 'rafter').length || 0} truss panels. Click any member for details.</p>
       ${pick ? `<div class="fr-pick">${pickText(pick, R, W)}</div>` : ''}
 
       <details class="fr-sec" data-sec="elev" ${open('elev')}><summary>Wall elevation</summary>

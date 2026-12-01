@@ -28,7 +28,9 @@ export const MEMBER_TYPES = {
   girder:   { label: 'Girder (built-up beam)', color: 0xc08a3e },
   column:   { label: 'Steel column', color: 0x6b2f2a },
   joistHdr: { label: 'Doubled joist / header at opening', color: 0xc9a25e },
-  rafter:   { label: 'Rafter / truss top chord', color: 0xcaa772 },
+  rafter:   { label: 'Truss top chord', color: 0xcaa772 },
+  chord:    { label: 'Truss bottom chord (sloped ceiling)', color: 0xd4b47e },
+  web:      { label: 'Truss web', color: 0xe0c896 },
   ridge:    { label: 'Ridge beam', color: 0xd6c24a },
 };
 
@@ -258,7 +260,21 @@ function frameRoof(R, out) {
     const flush = () => {
       if (seg.length < 2) { seg = []; return; }
       const [u0, z0] = seg[0], [u1, z1] = seg[seg.length - 1];
-      out.push({ type: 'rafter', world: true, line: axis === 'x' ? [[u0, c, z0], [u1, c, z1]] : [[c, u0, z0], [c, u1, z1]], w: T, depthV });
+      // vault (scissor-type) truss: bottom chord follows the sloped ceiling, top chord carries the sheathing,
+      // webs zig-zag between them every ~2 ft
+      const P = (u, z) => (axis === 'x' ? [u, c, z] : [c, u, z]);
+      const chordV = 3.5 / 12 / Math.cos(Math.atan(Math.abs(z1 - z0) / Math.max(1e-3, Math.abs(u1 - u0))));
+      const topOff = depthV - chordV;
+      out.push({ type: 'chord', world: true, line: [P(u0, z0), P(u1, z1)], w: T, depthV: chordV });
+      out.push({ type: 'rafter', world: true, line: [P(u0, z0 + topOff), P(u1, z1 + topOff)], w: T, depthV: chordV });
+      const len = Math.abs(u1 - u0), n = Math.max(1, Math.round(len / 2));
+      for (let k = 0; k < n; k++) {
+        const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n;
+        const za = z0 + (z1 - z0) * k / n, zb = z0 + (z1 - z0) * (k + 1) / n;
+        const [s0, s1] = k % 2 ? [[ua, za + topOff], [ub, zb + chordV]] : [[ua, za + chordV], [ub, zb + topOff]];
+        const cw = Math.max(0.2, Math.abs(s1[0] - s0[0]) / Math.hypot(s1[0] - s0[0], s1[1] - s0[1]));
+        out.push({ type: 'web', world: true, line: [P(s0[0], s0[1]), P(s1[0], s1[1])], w: T, depthV: (2.5 / 12) / cw });
+      }
       seg = [];
     };
     for (let i = 1; i < pts.length; i++) {
@@ -282,7 +298,6 @@ function frameRoof(R, out) {
     }
     pushRun(run, 'x', yy);
   }
-  out.push({ type: 'ridge', world: true, line: [[main.ridgeAt, -ov, main.ridge], [main.ridgeAt, env.L + ov, main.ridge]], w: T * 2, depthV: depthV * 1.25 });
   if (cross) {
     const y0 = cross.ridgeAt - cross.half - env.tExt - ov, y1 = cross.ridgeAt + cross.half + env.tExt + ov;
     for (let x = env.W + ov - T / 2; x >= cross.from; x -= RAFTER_OC) {
@@ -295,7 +310,7 @@ function frameRoof(R, out) {
     }
     // cross ridge from where it meets the main roof out past the gable
     const xMeet = main.ridgeAt + (main.ridge - cross.ridge) / main.k;
-    out.push({ type: 'ridge', world: true, line: [[Math.max(cross.from, xMeet), cross.ridgeAt, cross.ridge], [env.W + ov, cross.ridgeAt, cross.ridge]], w: T * 2, depthV: depthV * 1.25 });
+    void xMeet; // trusses meet at the peak — no ridge beam
   }
 }
 

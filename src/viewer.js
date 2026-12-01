@@ -839,7 +839,7 @@ export class Viewer extends EventTarget {
     this.framingRoot.visible = fv;
     if (this.framing) for (const im of this.framing.group.children) {
       const ty = im.userData.type;
-      im.visible = ['joist', 'joistHdr', 'girder', 'column'].includes(ty) || (ty === 'rim' && im.userData.members.every((m) => m.world)) ? FL.floors : ['rafter', 'ridge'].includes(ty) ? FL.roof : FL.walls;
+      im.visible = ['joist', 'joistHdr', 'girder', 'column'].includes(ty) || (ty === 'rim' && im.userData.members.every((m) => m.world)) ? FL.floors : ['rafter', 'ridge', 'chord', 'web'].includes(ty) ? FL.roof : FL.walls;
     }
     this.wiringRoot.visible = fv && FL.wiring;
     const clip = plan || t.section;
