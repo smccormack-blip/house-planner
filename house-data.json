@@ -516,6 +516,28 @@
       },
       "confidence": "inferred",
       "source": "Plans R5 3/05/26 A7, A8"
+    },
+    {
+      "id": "part-L1",
+      "name": "First-floor partition (entry / family room)",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "tExt + stairW",
+        "wellN - stairW - tInt/2"
+      ],
+      "end": [
+        "W - tExt",
+        "wellN - stairW - tInt/2"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "-floorThk"
+      },
+      "confidence": "confirmed",
+      "source": "Owner video 12/01/26 + plans R5 A2 (9'-6 1/2\" front strip); runs from the stair to the east wall, stair passes it at the west end"
     }
   ],
   "openings": [
@@ -583,11 +605,11 @@
       "style": "entry-half-lite",
       "at": 4.6,
       "width": 3,
-      "sill": "lowerZ",
+      "sill": "lowerZ + 0.67",
       "head": "lowerZ + 6.83",
       "level": "lower",
       "confidence": "confirmed",
-      "source": "Plans R5 3/05/26 A6 position; Oct 2026 photo (single half-lite door)",
+      "source": "Plans R5 3/05/26 A6 position; Oct 2026 photo (single half-lite door); threshold at the raised entry floor",
       "mark": "D1"
     },
     {
@@ -959,6 +981,18 @@
       "width": 4.0,
       "level": "lower",
       "mark": "W18"
+    },
+    {
+      "id": "L1-d1",
+      "wall": "part-L1",
+      "type": "door",
+      "style": "interior",
+      "at": 10.0,
+      "width": 2.67,
+      "sill": "lowerZ",
+      "head": "lowerZ + 6.83",
+      "confidence": "speculative",
+      "source": "Owner video 12/01/26 shows a doorway from the family room up into the entry; position along the wall not measured"
     }
   ],
   "floors": [
@@ -1069,6 +1103,41 @@
       "holes": [],
       "confidence": "confirmed",
       "source": "Plans R5 3/05/26 A7 (loft over the bedrooms and bath), A13"
+    },
+    {
+      "id": "floor-entry",
+      "level": "lower",
+      "z": "lowerZ + 0.67",
+      "thickness": "0.67",
+      "outline": [
+        [
+          "tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW - tInt"
+        ],
+        [
+          "tExt + stairW",
+          "wellN - stairW - tInt"
+        ],
+        [
+          "tExt + stairW",
+          "wellN - stairW - 1.75"
+        ],
+        [
+          "tExt",
+          "wellN - stairW - 1.75"
+        ]
+      ],
+      "holes": [],
+      "confidence": "inferred",
+      "source": "Owner video 12/01/26: entry floor raised ~8\" on sleepers over the slab"
     }
   ],
   "stairs": [
@@ -1297,7 +1366,7 @@
     },
     {
       "id": "entry",
-      "name": "Entry / stair hall (lower level, double height)",
+      "name": "Entryway (raised floor)",
       "level": "lower",
       "polygon": [
         [
@@ -1305,20 +1374,45 @@
           "tExt"
         ],
         [
-          "wellE",
+          "W - tExt",
           "tExt"
         ],
         [
-          "wellE",
-          "wellN - stairW"
+          "W - tExt",
+          "wellN - stairW - tInt"
         ],
         [
           "tExt",
-          "wellN - stairW"
+          "wellN - stairW - tInt"
         ]
       ],
-      "confidence": "inferred",
-      "source": "IMG_3622"
+      "confidence": "confirmed",
+      "source": "Owner video 12/01/26 + plans R5 A2 (9'-6 1/2\" front strip)"
+    },
+    {
+      "id": "family",
+      "name": "Family room",
+      "level": "lower",
+      "polygon": [
+        [
+          "tExt",
+          "wellN - stairW"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW"
+        ],
+        [
+          "W - tExt",
+          "L - tExt"
+        ],
+        [
+          "tExt",
+          "L - tExt"
+        ]
+      ],
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26: open back room on the first floor will be the family room"
     }
   ],
   "site": [
@@ -3572,7 +3666,7 @@
       "y1": "0",
       "zWall": "1.5",
       "pitch": 3,
-      "floorZ": "lowerZ - 0.05",
+      "floorZ": "lowerZ + 0.6",
       "posts": 4,
       "confidence": "inferred",
       "source": "Plans R5 A2/A3/A5 (3:12 shed roofs) + owner photo 10/10/26; depth ~8 ft and ledger height estimated from the photo (roof meets wall just under the W3 sills)"

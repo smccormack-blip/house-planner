@@ -302,7 +302,7 @@ function codeChecks(doc, R, devices, circuits, E, fctx) {
   const roomName = (id) => R.rooms.find((r) => r.id === id)?.name || id;
   const devRoom = new Map(devices.map((d) => [d.id, deviceRoom(R, d)?.id]));
   // --- 210.52(A) wall-space receptacle spacing (6 ft rule), per habitable room
-  const habitable = R.rooms.filter((r) => ['great', 'roomW', 'roomE', 'entry'].includes(r.id));
+  const habitable = R.rooms.filter((r) => ['great', 'roomW', 'roomE', 'entry', 'family'].includes(r.id));
   const counters = (doc.objects || []).filter((o) => ['baseCabinets', 'vanity', 'fridge', 'range'].includes(o.type));
   for (const room of habitable) {
     const P = room.polygon, samples = [];
