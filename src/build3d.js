@@ -127,7 +127,7 @@ export function buildScene(R, opts = {}) {
         shp.holes.push(new THREE.Path(lite.map(([s, z]) => new THREE.Vector2(s, z))));
         const slab = new THREE.ExtrudeGeometry(shp, { depth: 0.15, bevelEnabled: false });
         slab.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6)));
-        G('glazing').add(tag(new THREE.Mesh(boxUV(slab), M.door), { kind: 'opening', id: o.id, confidence: o.confidence }));
+        G('glazing').add(tag(new THREE.Mesh(boxUV(slab), w.kind === 'exterior' ? M.clad : M.door), { kind: 'opening', id: o.id, confidence: o.confidence }));
         const lg = new THREE.ShapeGeometry(new THREE.Shape(lite.map(([s, z]) => new THREE.Vector2(s, z))));
         lg.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6 + 0.075)));
         G('glazing').add(tag(new THREE.Mesh(lg, M.glass), { kind: 'opening', id: o.id }, false, false));
@@ -194,7 +194,10 @@ export function buildScene(R, opts = {}) {
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(s.polygon.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: false });
     geo.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, s.z - 0.2, 0, -1, 0, 0, 0, 0, 0, 1));
     G('site').add(tag(new THREE.Mesh(geo, M.deck), { kind: 'site', id: s.id, confidence: s.confidence }, true, true));
-    if (s.z > R.env.lowerZ + 1) G('porches').add(buildDeckSupports(s, R, tag)); // raised deck: beam + posts to grade
+    if (s.z > R.env.lowerZ + 1) { // raised deck: beam + posts to grade, rim joist, guard with surface-mounted posts
+      G('porches').add(buildDeckSupports(s, R, tag));
+      if (s.guard !== false) G('porches').add(buildDeckGuard(s, R, tag));
+    }
   }
 
   // ---- Covered porch / lean-to roofs ----
@@ -238,10 +241,15 @@ function railMaterials() {
     rod: new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.35, metalness: 0.7 }),
   };
 }
-function buildCableRail(w, zb, zt, tag, placed) {
+function buildCableRail(w, zb, zt, tag, placed, opts = {}) {
   const M = railMaterials(), g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(wallMatrix(w));
-  const zc = w.thickness / 2, L = w.len, ud = { kind: 'wall', id: w.id, name: w.name, confidence: w.confidence };
-  const box = (sx, sy, sz, x, y, mat) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.set(x, y, zc); g.add(tag(m, ud)); return m; };
+  const zc = w.thickness / 2, L = w.len, ud = { kind: opts.kind || 'wall', id: w.id, name: w.name, confidence: w.confidence };
+  // surfaceMount: posts sit outboard of the edge line (local -z = outside) and run down over the rim joist;
+  // the rail board and rods sit on the inside faces of the posts, the cap spans both.
+  const sm = opts.surfaceMount, zPost = sm ? zc - RAIL.post / 2 : zc, zRail = sm ? zc + RAIL.boardT / 2 : zc;
+  const capW = sm ? RAIL.post + RAIL.boardT + 0.12 : RAIL.capW, zCap = sm ? zc + (RAIL.boardT - RAIL.post) / 2 : zc;
+  const postFoot = sm ? zb - (sm.drop ?? 1.0) : zb;
+  const box = (sx, sy, sz, x, y, mat, z = zRail) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.set(x, y, z); g.add(tag(m, ud)); return m; };
   const capY = zt - RAIL.capT / 2, boardY = zt - RAIL.capT - RAIL.board / 2, postTop = zt - RAIL.capT;
   // posts at both ends + evenly spaced, bays no wider than maxBay
   const s0 = RAIL.post / 2, s1 = L - RAIL.post / 2, bays = Math.max(1, Math.ceil((s1 - s0) / RAIL.maxBay));
@@ -249,14 +257,14 @@ function buildCableRail(w, zb, zt, tag, placed) {
     const s = s0 + (s1 - s0) * i / bays;
     const key = [w.a[0] + w.dir[0] * s, w.a[1] + w.dir[1] * s, zb].map((v) => v.toFixed(1)).join();
     if (placed.has(key)) continue; placed.add(key);
-    box(RAIL.post, postTop - zb, RAIL.post, s, (zb + postTop) / 2, M.post);
+    box(RAIL.post, postTop - postFoot, RAIL.post, s, (postFoot + postTop) / 2, M.post, zPost);
   }
-  box(L + 0.06, RAIL.capT, RAIL.capW, L / 2, capY, M.cap);
+  box(L + 0.06, RAIL.capT, capW, L / 2, capY, M.cap, zCap);
   box(L, RAIL.board, RAIL.boardT, L / 2, boardY, M.board);
   const rodTop = boardY - RAIL.board / 2 - 0.25, rodBot = zb + 0.3;
   const rodGeo = new THREE.CylinderGeometry(RAIL.rodR, RAIL.rodR, s1 - s0, 8); rodGeo.rotateZ(Math.PI / 2);
   for (let i = 0; i < RAIL.rods; i++) {
-    const m = new THREE.Mesh(rodGeo, M.rod); m.position.set((s0 + s1) / 2, rodBot + (rodTop - rodBot) * i / (RAIL.rods - 1), zc);
+    const m = new THREE.Mesh(rodGeo, M.rod); m.position.set((s0 + s1) / 2, rodBot + (rodTop - rodBot) * i / (RAIL.rods - 1), zRail);
     g.add(tag(m, ud, true, false));
   }
   g.updateMatrixWorld(true);
@@ -332,6 +340,26 @@ function buildDeckSupports(s, R, tag) {
     }
   }
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  return g;
+}
+
+function buildDeckGuard(s, R, tag) {
+  const PM = porchMaterials(), g = new THREE.Group(), W = R.env.W, L = R.env.L, eps = 0.3, rimH = 0.95, rimT = 0.125;
+  const onHouse = ([x, y]) => x > -eps && x < W + eps && y > -eps && y < L + eps;
+  const P = s.polygon, placed = new Set(), area = P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    if (onHouse(a) && onHouse(b)) continue; // edge against the house wall
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.5) continue;
+    const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], out = area > 0 ? [dir[1], -dir[0]] : [-dir[1], dir[0]];
+    // pseudo-wall straddling the deck edge: face A (local z=0) on the outside
+    const w = { id: s.id + '-guard-' + i, name: 'Deck guard', confidence: s.confidence, a, b, dir, normal: out, len, thickness: 0 };
+    g.add(buildCableRail(w, s.z, s.z + 3.0, tag, placed, { surfaceMount: { drop: rimH }, kind: 'porch' }));
+    // rim joist the posts bolt to
+    const rim = new THREE.Mesh(boxUV(new THREE.BoxGeometry(len, rimH, rimT)), PM.post);
+    rim.position.copy(toThree((a[0] + b[0]) / 2 - out[0] * rimT / 2, (a[1] + b[1]) / 2 - out[1] * rimT / 2, s.z - rimH / 2));
+    rim.rotation.y = Math.atan2(dir[1], dir[0]); rim.castShadow = rim.receiveShadow = true; g.add(tag(rim, { kind: 'porch', id: s.id, name: 'Deck rim', confidence: s.confidence }));
+  }
   return g;
 }
 
