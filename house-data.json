@@ -139,6 +139,18 @@
       "label": "Loft floor structure depth",
       "confidence": "confirmed",
       "source": "Plans R5 3/05/26 A13: 1'-5⅝\""
+    },
+    "utilW": {
+      "value": 8,
+      "label": "Utility / laundry room: depth E–W (interior)",
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
+    },
+    "utilL": {
+      "value": 10,
+      "label": "Utility / laundry room: length N–S along the east wall (interior)",
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
     }
   },
   "derived": {
@@ -540,6 +552,50 @@
       },
       "confidence": "confirmed",
       "source": "Owner video 12/01/26 + plans R5 A2 (9'-6 1/2\" front strip); runs from the stair to the east wall, stair passes it at the west end"
+    },
+    {
+      "id": "part-U1",
+      "name": "Utility room – west wall",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "W - tExt - utilW - tInt/2",
+        "wellN - stairW"
+      ],
+      "end": [
+        "W - tExt - utilW - tInt/2",
+        "wellN - stairW + utilL + tInt"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "-floorThk"
+      },
+      "confidence": "inferred",
+      "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
+    },
+    {
+      "id": "part-U2",
+      "name": "Utility room – north wall",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "W - tExt - utilW",
+        "wellN - stairW + utilL + tInt/2"
+      ],
+      "end": [
+        "W - tExt",
+        "wellN - stairW + utilL + tInt/2"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "-floorThk"
+      },
+      "confidence": "inferred",
+      "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
     }
   ],
   "openings": [
@@ -995,6 +1051,17 @@
       "head": "lowerZ + 6.83",
       "confidence": "speculative",
       "source": "Owner video 12/01/26 (first-floor walkthrough), read by eye — confirm: framed opening (no door hung) from the family room up onto the raised entry floor"
+    },
+    {
+      "id": "U1-d1",
+      "wall": "part-U1",
+      "type": "door",
+      "style": "interior",
+      "at": "utilL/2",
+      "width": 3.0,
+      "sill": "lowerZ",
+      "level": "lower",
+      "source": "Suggested 36\" door into the utility room (laundry appliances)"
     }
   ],
   "floors": [
@@ -1401,8 +1468,16 @@
           "wellN - stairW"
         ],
         [
-          "W - tExt",
+          "W - tExt - utilW - tInt",
           "wellN - stairW"
+        ],
+        [
+          "W - tExt - utilW - tInt",
+          "wellN - stairW + utilL + tInt"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW + utilL + tInt"
         ],
         [
           "W - tExt",
@@ -1415,6 +1490,31 @@
       ],
       "confidence": "confirmed",
       "source": "Owner 12/01/26: open back room on the first floor will be the family room"
+    },
+    {
+      "id": "utility",
+      "name": "Utility / laundry",
+      "level": "lower",
+      "polygon": [
+        [
+          "W - tExt - utilW",
+          "wellN - stairW"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW + utilL"
+        ],
+        [
+          "W - tExt - utilW",
+          "wellN - stairW + utilL"
+        ]
+      ],
+      "confidence": "inferred",
+      "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
     }
   ],
   "site": [
