@@ -70,6 +70,8 @@ export function proposeElectrical(doc, R, fctx) {
   const b1 = circuit('Bedroom 1', 15, 'AFCI'), b2 = circuit('Bedroom 2', 15, 'AFCI');
   const hall = circuit('Hall, stair & smoke/CO alarms', 15, 'AFCI');
   const first = circuit('First floor receptacles & lights', 20, 'DF');
+  const outdoor = circuit('Outdoor receptacles (deck, porch, lean-to)', 20, 'GFCI');
+  const ms = circuit('Mini-split heat pump', 20, 'none', 2, { neutral: false, note: 'Size per the condenser nameplate (MCA / max breaker)' });
   circuit('Washer', 20, 'DF', 1, { note: 'Dedicated 20 A laundry circuit — receptacle not placed yet' });
   circuit('Dryer (NEMA 14-30R)', 30, 'GFCI', 2, { note: '10/3, 30 A double-pole — receptacle not placed yet' });
   circuit('Heat-pump water heater (Rheem)', 30, 'none', 2, { neutral: false, note: 'Check the unit nameplate for MCA / breaker size' });
@@ -78,7 +80,9 @@ export function proposeElectrical(doc, R, fctx) {
   for (const d of devs) {
     const r = deviceRoom(R, d)?.id, t = d.o.type;
     let c;
-    if (t === 'outlet240') c = rng;
+    if (t === 'minisplit' || t === 'condenser') c = ms;
+    else if (isReceptacle(d.o) && d.kind === 'wall' && d.side === -1 && R.wallById[d.wall]?.kind === 'exterior') c = outdoor;
+    else if (t === 'outlet240') c = rng;
     else if (d.o.id === 'el-frg' || /fridge|refrig/i.test(d.o.name || '')) c = frg;
     else if (r === 'great' && t === 'outletGFCI') c = (kToggle++ % 2 ? kB : kA);
     else if (r === 'bath') c = bath;
@@ -92,12 +96,13 @@ export function proposeElectrical(doc, R, fctx) {
     if (d.o.group && /stair/.test(d.o.group)) c = hall;
     assign[d.o.id] = c.id;
   }
-  const ext = R.walls.find((w) => w.id === 'ext-N') || R.walls.find((w) => w.kind === 'exterior');
+  // subpanel: first-floor east wall near the NE corner (owner photos 12/01/26)
+  const ext = R.wallById['ext-E2'] || R.walls.find((w) => w.kind === 'exterior');
   return {
     assign,
     electrical: {
-      note: 'First-pass plan generated from the placed devices. Panel location is a placeholder — set it where the Siemens 100 A subpanel actually is.',
-      panel: { name: 'Subpanel — Siemens 100 A', amps: 100, spaces: 24, level: 'lower', wall: ext.id, at: Math.min(ext.len - 2, 4.5), side: 1, height: 4.5, placeholder: true },
+      note: 'First-pass plan generated from the placed devices. Subpanel on the first-floor east wall near the NE corner, per site photos — adjust the exact spot if needed.',
+      panel: { name: 'Subpanel — Siemens 100 A', amps: 100, spaces: 24, level: 'lower', wall: ext.id, at: Math.min(ext.len - 1.5, 6.3), side: 1, height: 4.5, placeholder: false },
       circuits: C,
       settings: { receptacleRun: 2.0, switchRun: 5.0, slack: 0.67 },
     },
@@ -272,6 +277,8 @@ export function computeWiring(doc, R, framing, fctx) {
 
 function deviceVA(o, c) {
   if (o.type === 'outlet240') return 8000;
+  if (o.type === 'condenser') return 2400;
+  if (o.type === 'minisplit') return 0;
   if (isReceptacle(o)) return 180;
   if (o.type === 'switch' || o.type === 'smoke') return o.type === 'smoke' ? 5 : 0;
   const lm = (o.lumens || FIXTURES[o.type]?.defaults.lumens || 0) * (o.lamps || 1);

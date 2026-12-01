@@ -211,10 +211,14 @@ export function resolveModel(model) {
   const site = (model.site || []).map((s) => ({ ...s, polygon: s.polygon.map((p) => pt(p, env)), z: E(s.z),
     stair: s.stair && { ...s.stair, x0: E(s.stair.x0), y0: E(s.stair.y0), width: E(s.stair.width ?? 3.5), landing: E(s.stair.landing ?? s.stair.width ?? 3.5) } }));
   // covered porches / lean-tos: a shed roof hung off one exterior wall, carried on a beam and posts
+  const st = model.structure, structure = st && {
+    beam: st.beam && { ...st.beam, x: E(st.beam.x), y0: E(st.beam.y0), y1: E(st.beam.y1) },
+    joists: st.joists,
+  };
   const porches = (model.porches || []).map((p) => ({ ...p, x0: E(p.x0), x1: E(p.x1), y0: E(p.y0), y1: E(p.y1), zWall: E(p.zWall),
     floorZ: p.floorZ == null ? null : E(p.floorZ), groundZ: E(p.groundZ ?? 'lowerZ - 0.34') }));
 
-  return { env, params: model.params, meta: model.meta, walls, wallById, openings, floors, stairs, rooms, site, porches, roofZ, roof: { main, cross }, wallPoint };
+  return { env, params: model.params, meta: model.meta, walls, wallById, openings, floors, stairs, rooms, site, porches, structure, roofZ, roof: { main, cross }, wallPoint };
 }
 
 /**

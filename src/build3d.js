@@ -121,6 +121,23 @@ export function buildScene(R, opts = {}) {
       if (o.type === 'door' && !(o.style || '').startsWith('slider') && w.kind !== 'exterior') continue;
       const shp = new THREE.Shape(o.poly.map(([s, z]) => new THREE.Vector2(s, z)));
       const isEntry = o.type === 'door' && !(o.style || '').startsWith('slider');
+      if (isEntry && o.style === 'french') {
+        // pair of full-lite hinged leaves (white), meeting at the centre
+        const white = finishMaterial({ id: 'frame-white' });
+        const mid = (o.s0 + o.s1) / 2;
+        for (const [a, b] of [[o.s0, mid], [mid, o.s1]]) {
+          const leaf = new THREE.Shape([[a, o.z0], [b, o.z0], [b, o.z1], [a, o.z1]].map(([s, z]) => new THREE.Vector2(s, z)));
+          const lite = [[a + 0.33, o.z0 + 0.75], [b - 0.33, o.z0 + 0.75], [b - 0.33, o.z1 - 0.33], [a + 0.33, o.z1 - 0.33]];
+          leaf.holes.push(new THREE.Path(lite.map(([s, z]) => new THREE.Vector2(s, z))));
+          const slab = new THREE.ExtrudeGeometry(leaf, { depth: 0.15, bevelEnabled: false });
+          slab.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6)));
+          G('glazing').add(tag(new THREE.Mesh(boxUV(slab), white), { kind: 'opening', id: o.id, confidence: o.confidence }));
+          const lg = new THREE.ShapeGeometry(new THREE.Shape(lite.map(([s, z]) => new THREE.Vector2(s, z))));
+          lg.applyMatrix4(wm.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, w.thickness * 0.6 + 0.075)));
+          G('glazing').add(tag(new THREE.Mesh(lg, M.glass), { kind: 'opening', id: o.id }, false, false));
+        }
+        continue;
+      }
       if (isEntry) {
         // door slab with an upper glass lite (half-lite entry door)
         const lite = [[o.s0 + 0.45, o.z0 + (o.z1 - o.z0) * 0.48], [o.s1 - 0.45, o.z0 + (o.z1 - o.z0) * 0.48], [o.s1 - 0.45, o.z1 - 0.45], [o.s0 + 0.45, o.z1 - 0.45]];
@@ -198,6 +215,21 @@ export function buildScene(R, opts = {}) {
       G('porches').add(buildDeckSupports(s, R, tag));
       if (s.guard !== false) G('porches').add(buildDeckGuard(s, R, tag));
       if (s.stair) G('porches').add(buildDeckStair(s, R, M, tag));
+    }
+  }
+
+  // ---- First-floor girder + steel columns ----
+  if (R.structure?.beam) {
+    const bm = R.structure.beam, zt = -R.env.floorThk, zb = zt - bm.depth;
+    const wood = finishMaterial({ id: 'wood-fir', color: '#d9b77e' }), steel = new THREE.MeshStandardMaterial({ color: 0x5b2a26, roughness: 0.5, metalness: 0.4 });
+    const ud = { kind: 'structure', id: 'girder', name: bm.name, confidence: bm.confidence };
+    const g = new THREE.Mesh(boxUV(new THREE.BoxGeometry(bm.width, bm.depth, bm.y1 - bm.y0)), wood);
+    g.position.copy(toThree(bm.x, (bm.y0 + bm.y1) / 2, (zt + zb) / 2)); G('lowerLevel').add(tag(g, ud));
+    const n = bm.columns || 3;
+    for (let i = 1; i <= n; i++) {
+      const y = bm.y0 + (bm.y1 - bm.y0) * i / (n + 1);
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.146, 0.146, zb - R.env.lowerZ, 16), steel);
+      c.position.copy(toThree(bm.x, y, (zb + R.env.lowerZ) / 2)); G('lowerLevel').add(tag(c, { ...ud, id: 'column-' + i, name: 'Steel column' }));
     }
   }
 

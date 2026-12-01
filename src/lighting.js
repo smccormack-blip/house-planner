@@ -35,6 +35,8 @@ export const FIXTURES = {
   outletUSB:   { name: 'USB-C combo outlet', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.23, 0.04, 0.375], defaults: { height: 1.33, device: 'Duplex + USB-C' } },
   outlet240:   { name: '240 V outlet (range/dryer)', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.37, 0.04, 0.37], defaults: { height: 0.5, device: '240V 50A' } },
   switch:      { name: 'Light switch / dimmer', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [0.23, 0.04, 0.375], defaults: { height: 4.0, device: 'Dimmer', controls: null } },
+  minisplit:   { name: 'Mini-split head (ductless)', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [2.6, 0.7, 0.95], defaults: { height: 7.0, device: 'Ductless mini-split head' } },
+  condenser:   { name: 'Mini-split condenser (outdoor)', cat: 'Outlets & switches', category: 'electrical', mount: 'wall', size: [2.6, 1.0, 2.0], defaults: { height: 1.4, device: 'Outdoor unit on stand' } },
   smoke:       { name: 'Smoke / CO alarm (hardwired, interconnected)', cat: 'Outlets & switches', category: 'electrical', mount: 'ceiling', size: [0.46, 0.46, 0.15], defaults: { device: 'Photoelectric smoke + CO combo' } },
 };
 export const FIXTURE_CATS = ['Ceiling', 'Pendant', 'Chandelier', 'Wall', 'Lamp', 'Task', 'Outlets & switches'];
@@ -142,7 +144,12 @@ export function buildFixture(o, ctx, opts = {}) {
   const lights = [];
   const L = (light, cdPerLm) => { light.userData.cdPerLm = cdPerLm; if (!opts.ghost) { lights.push(light); g.add(light); } return light; };
 
-  if (o.type === 'smoke') { // round ceiling alarm
+  if (o.type === 'minisplit' || o.type === 'condenser') { // wall unit / outdoor unit as simple boxes
+    const body = add(new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), mat(o.type, () => new THREE.MeshStandardMaterial({ color: o.type === 'condenser' ? 0xe9eaec : 0xf6f6f3, roughness: 0.45 }))), true);
+    body.position.set(0, 0, o.d / 2);
+    const grille = add(new THREE.Mesh(new THREE.BoxGeometry(o.type === 'condenser' ? o.h * 0.8 : o.w * 0.9, o.type === 'condenser' ? o.h * 0.8 : 0.06, 0.02), mat('grille', () => new THREE.MeshStandardMaterial({ color: 0x55595f, roughness: 0.6 }))));
+    if (o.type === 'condenser') grille.position.set(-o.w * 0.18, 0, o.d + 0.011); else { grille.position.set(0, -o.h / 2 + 0.08, o.d - 0.12); grille.rotation.x = -0.6; }
+  } else if (o.type === 'smoke') { // round ceiling alarm
     const d = add(new THREE.Mesh(new THREE.CylinderGeometry(o.w / 2, o.w / 2 * 0.92, o.h, 28), mat('alarm', () => new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.5 }))));
     d.position.y = -o.h / 2;
     const led = add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.01, 8), mat('led', () => new THREE.MeshBasicMaterial({ color: 0x31c46b })))); led.position.set(0.12, -o.h - 0.004, 0);

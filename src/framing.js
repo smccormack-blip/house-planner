@@ -25,6 +25,8 @@ export const MEMBER_TYPES = {
   block:    { label: 'Fire blocking', color: 0xcfa96b },
   rim:      { label: 'Rim board', color: 0xb8894e },
   joist:    { label: 'Floor I-joist', color: 0xd7bb83 },
+  girder:   { label: 'Girder (built-up beam)', color: 0xc08a3e },
+  column:   { label: 'Steel column', color: 0x6b2f2a },
   joistHdr: { label: 'Doubled joist / header at opening', color: 0xc9a25e },
   rafter:   { label: 'Rafter / truss top chord', color: 0xcaa772 },
   ridge:    { label: 'Ridge beam', color: 0xd6c24a },
@@ -203,8 +205,15 @@ function scanY(poly, x) { return scanX(poly.map(([a, b]) => [b, a]), x); }
 
 function frameFloors(R, out) {
   const env = R.env, F = 0.19; // I-joist flange width (2 5/16")
-  // main floor: I-joists spanning east–west (ASSUMED — confirm direction / any mid-span beam on site)
+  // main floor: I-joists spanning east–west (confirmed TJI 250 from site photos) on a north–south girder
   const main = R.floors.find((f) => f.id === 'floor-main');
+  const bm = R.structure?.beam;
+  if (bm) {
+    const zt = -env.floorThk, zb = zt - bm.depth;
+    out.push({ type: 'girder', world: true, x0: bm.x - bm.width / 2, x1: bm.x + bm.width / 2, y0: bm.y0, y1: bm.y1, z0: zb, z1: zt, level: 'lower', label: bm.name });
+    const n = bm.columns || 3, c = 3.5 / 12;
+    for (let i = 1; i <= n; i++) { const y = bm.y0 + (bm.y1 - bm.y0) * i / (n + 1); out.push({ type: 'column', world: true, x0: bm.x - c / 2, x1: bm.x + c / 2, y0: y - c / 2, y1: y + c / 2, z0: env.lowerZ, z1: zb, level: 'lower' }); }
+  }
   if (main) {
     const z0 = -env.floorThk, z1 = -0.0625, ys = [];
     const [ylo, yhi] = [Math.min(...main.outline.map((p) => p[1])), Math.max(...main.outline.map((p) => p[1]))];
