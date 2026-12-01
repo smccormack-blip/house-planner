@@ -81,7 +81,17 @@ export function buildScene(R, opts = {}) {
   const tag = (mesh, ud, cast = true, receive = true) => { mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.userData = { ...ud, baseMat: mesh.material, confMat: ud.confidence ? confMat(ud.confidence) : undefined }; return mesh; };
 
   // ---- Walls ----
-  for (const w of R.walls) {
+  const railPosts = new Set(); // shared corner posts between guard runs
+  for (const w0 of R.walls) {
+    let w = w0;
+    if (w0.kind === 'guard' && (wallDoc[w0.id]?.style ?? 'cable-rail') === 'cable-rail') {
+      // open railing above the walking surface; anything below it (e.g. the stair-side wall) stays solid
+      const railBase = w0.level === 'loft' ? (R.env.loftZ ?? w0.base) : w0.level === 'lower' ? R.env.lowerZ : 0;
+      const zb = Math.max(w0.base, railBase), zt = Math.max(...w0.breaks.map((s) => w0.topAt(s)));
+      G('interiorWalls').add(buildCableRail(w0, zb, zt, tag, railPosts));
+      if (w0.base >= railBase - 0.05) continue;
+      w = { ...w0, breaks: [0, w0.len], topAt: () => railBase, openings: [] };
+    }
     const wm = wallMatrix(w);
     const shape = wallShape(w);
     const ud = { kind: 'wall', id: w.id, name: w.name, confidence: w.confidence };
@@ -201,6 +211,44 @@ function edgeBox(parent, a, b, width, depth, zc, offsetSign, material, extend = 
   parent.add(m);
 }
 
+// ------------------------------------------------------------------ cable-rail guard (per drawings A8–A11)
+// Stained square wood posts, a weathered grey-brown rail board under a flat black cap, and black horizontal
+// rods between the posts. Seven rods keep every gap under 4" (the guard opening limit) on a 36" rail.
+const RAIL = { post: 0.29, capT: 0.125, capW: 0.46, board: 0.46, boardT: 0.125, rods: 7, rodR: 0.022, maxBay: 4.0 };
+let railMats;
+function railMaterials() {
+  return railMats ||= {
+    post: finishMaterial({ id: 'wood-fir', color: '#d08a4e' }),
+    board: finishMaterial({ id: 'oak-light', color: '#8e877f' }),
+    cap: new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.55, metalness: 0.1 }),
+    rod: new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.35, metalness: 0.7 }),
+  };
+}
+function buildCableRail(w, zb, zt, tag, placed) {
+  const M = railMaterials(), g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(wallMatrix(w));
+  const zc = w.thickness / 2, L = w.len, ud = { kind: 'wall', id: w.id, name: w.name, confidence: w.confidence };
+  const box = (sx, sy, sz, x, y, mat) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.set(x, y, zc); g.add(tag(m, ud)); return m; };
+  const capY = zt - RAIL.capT / 2, boardY = zt - RAIL.capT - RAIL.board / 2, postTop = zt - RAIL.capT;
+  // posts at both ends + evenly spaced, bays no wider than maxBay
+  const s0 = RAIL.post / 2, s1 = L - RAIL.post / 2, bays = Math.max(1, Math.ceil((s1 - s0) / RAIL.maxBay));
+  for (let i = 0; i <= bays; i++) {
+    const s = s0 + (s1 - s0) * i / bays;
+    const key = [w.a[0] + w.dir[0] * s, w.a[1] + w.dir[1] * s, zb].map((v) => v.toFixed(1)).join();
+    if (placed.has(key)) continue; placed.add(key);
+    box(RAIL.post, postTop - zb, RAIL.post, s, (zb + postTop) / 2, M.post);
+  }
+  box(L + 0.06, RAIL.capT, RAIL.capW, L / 2, capY, M.cap);
+  box(L, RAIL.board, RAIL.boardT, L / 2, boardY, M.board);
+  const rodTop = boardY - RAIL.board / 2 - 0.25, rodBot = zb + 0.3;
+  const rodGeo = new THREE.CylinderGeometry(RAIL.rodR, RAIL.rodR, s1 - s0, 8); rodGeo.rotateZ(Math.PI / 2);
+  for (let i = 0; i < RAIL.rods; i++) {
+    const m = new THREE.Mesh(rodGeo, M.rod); m.position.set((s0 + s1) / 2, rodBot + (rodTop - rodBot) * i / (RAIL.rods - 1), zc);
+    g.add(tag(m, ud, true, false));
+  }
+  g.updateMatrixWorld(true);
+  return g;
+}
+
 function buildOpeningDetail(parent, w, o, interiorSides, M) {
   const t = w.thickness, P = o.poly, n = P.length;
   const isSlider = (o.style || '').startsWith('slider');
@@ -209,9 +257,15 @@ function buildOpeningDetail(parent, w, o, interiorSides, M) {
   if (isWin || isSlider || (o.type === 'door' && w.kind === 'exterior')) {
     const fw = isWin ? 0.17 : 0.2;
     for (let i = 0; i < n; i++) edgeBox(parent, P[i], P[(i + 1) % n], fw, 0.2, t * 0.5, +1, M.frame);
-    if (o.style === 'casement-pair' || isSlider) {
+    // mullions between the units of an assembly (2W1H, 3W1H…); casement-pair / sliders imply two units
+    const units = o.units || (o.style === 'casement-pair' || isSlider ? 2 : 1);
+    for (let i = 1; i < units; i++) {
       const mw = isSlider ? 0.22 : 0.16;
       const g = boxUV(new THREE.BoxGeometry(mw, o.z1 - o.z0, 0.2)); const m = new THREE.Mesh(g, M.frame);
+      m.position.set(o.s0 + (o.s1 - o.s0) * i / units, (o.z0 + o.z1) / 2, t * 0.5); parent.add(m);
+    }
+    if (o.style === 'double-hung') { // meeting rail
+      const g = boxUV(new THREE.BoxGeometry(o.s1 - o.s0, 0.14, 0.22)); const m = new THREE.Mesh(g, M.frame);
       m.position.set(o.at, (o.z0 + o.z1) / 2, t * 0.5); parent.add(m);
     }
   }

@@ -166,7 +166,7 @@ export function resolveModel(model) {
       poly = [[s0, z0], [s1, z0], [s1, z1], [s0, z1]];
     }
     const res = { id: o.id, wall: o.wall, type: o.type, style: o.style, shape: o.shape || 'rect', level: o.level || 'main',
-      confidence: o.confidence, source: o.source, at, width, s0, s1, z0, z1, poly };
+      confidence: o.confidence, source: o.source, units: o.units, mark: o.mark, at, width, s0, s1, z0, z1, poly };
     w.openings.push(res);
     return res;
   });
