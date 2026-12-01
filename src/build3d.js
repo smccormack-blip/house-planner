@@ -114,6 +114,11 @@ export function buildScene(R, opts = {}) {
     if (w.kind !== 'guard') buildBaseboards(det, w, interiorSides, R, M);
     det.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData = { kind: 'detail', wall: w.id, surface: m.material === M.frame ? 'window' : 'trim' }; } });
     G('trim').add(det);
+    if (w.rail) { // stair knee wall: cable rail following the stair (same style as the loft / deck rails)
+      const RMs = railMaterials(), pt = (s) => [w.a[0] + w.dir[0] * s, w.a[1] + w.dir[1] * s, w.topAt(s) - w.rail.above];
+      G('interiorWalls').add(buildSlopedRail(pt(0.15), pt(w.len - 0.15), w.rail.h, RMs, tag, { kind: 'wall', id: w.id, name: w.name, confidence: w.confidence }));
+    }
+    for (const o of w.openings) if (o.style === 'barn') buildBarnDoor(det, w, o, M);
 
     // glazing & door leaves
     for (const o of w.openings) {
@@ -465,6 +470,18 @@ function buildDeckStair(s, R, M, tag) {
   levelRail(P(p0, run1, W), P(p0, run1 + st.landing, W));
   g.userData.stairInfo = { risers: n, riser: r, tread, flight1: n1, flight2: n2 };
   return g;
+}
+// sliding barn door: slab hung on face B (or A), parked beside the opening on the `slide` side; black flat-bar track above
+function buildBarnDoor(parent, w, o, M) {
+  const RM = railMaterials(), face = o.face === 'A' ? -0.1 : w.thickness + 0.1, sgn = (o.slide ?? -1) < 0 ? -1 : 1;
+  const dw = o.width + 0.25, dh = o.z1 - o.z0 + 0.12, park = sgn < 0 ? o.s0 + 0.08 - dw / 2 : o.s1 - 0.08 + dw / 2;
+  const slab = new THREE.Mesh(boxUV(new THREE.BoxGeometry(dw, dh, 0.14)), M.door);
+  slab.position.set(park, o.z0 + 0.04 + dh / 2, face); parent.add(slab);
+  for (const k of [-1, 1]) { // plank grooves + Z brace read as a barn door
+    const b = new THREE.Mesh(boxUV(new THREE.BoxGeometry(dw * 0.9, 0.25, 0.03)), M.trim); b.position.set(park, o.z0 + dh / 2 + k * dh * 0.36, face + Math.sign(face) * 0.08); parent.add(b);
+  }
+  const tl = o.width * 2 + 0.6, track = new THREE.Mesh(boxUV(new THREE.BoxGeometry(tl, 0.12, 0.03)), RM.rod);
+  track.position.set(sgn < 0 ? o.s1 + 0.15 - tl / 2 : o.s0 - 0.15 + tl / 2, o.z0 + dh + 0.12, face + Math.sign(face) * 0.04); parent.add(track);
 }
 function buildSlopedRail(a, b, H, RM, tag, ud) {
   // a, b: [x,y,z] points on the nosing line; rail top H above it (measured vertically)

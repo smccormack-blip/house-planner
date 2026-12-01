@@ -116,6 +116,7 @@ export function resolveModel(model) {
     const t = w.top;
     const top = { type: t.type };
     if (t.type === 'flat') top.h = E(t.h);
+    else if (t.type === 'slope') { top.h0 = E(t.h0); top.h1 = E(t.h1); } // straight top from start to end (stair knee walls)
     else {
       Object.assign(top, { eave: E(t.eave), peak: E(t.peak), peakAt: E(t.peakAt), from: E(t.spanFrom), to: E(t.spanTo) });
       top.half = Math.max(top.peakAt - top.from, top.to - top.peakAt);
@@ -124,6 +125,7 @@ export function resolveModel(model) {
     const sAtCoord = (c) => (alongX ? (c - a[0]) / dir[0] : (c - a[1]) / dir[1]);
     const topAt = (s) => {
       if (top.type === 'flat') return top.h;
+      if (top.type === 'slope') return top.h0 + (top.h1 - top.h0) * Math.min(1, Math.max(0, s / len));
       const c = coordAt(s);
       return Math.max(top.eave, top.peak - (top.peak - top.eave) * Math.abs(c - top.peakAt) / top.half);
     };
@@ -139,6 +141,8 @@ export function resolveModel(model) {
     return {
       id: w.id, name: w.name, kind: w.kind, level: w.level, confidence: w.confidence, source: w.source,
       a, b, len, dir, normal, thickness: E(w.thickness), base: E(w.base), top, topAt, breaks, openings: [],
+      // sloped stair rail on top of a knee wall: nosing line sits `above` below the wall top, rail top `h` above the nosing
+      rail: w.rail ? { h: E(w.rail.h ?? 3), above: E(w.rail.above ?? 0.25) } : null,
     };
   });
   const wallById = Object.fromEntries(walls.map((w) => [w.id, w]));

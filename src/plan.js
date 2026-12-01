@@ -129,6 +129,13 @@ export function generatePlanSVG(R, opts = {}) {
         push(`<polygon points="${[a0, a1, b1, b0].map(P).join(' ')}" fill="#ffffff" stroke="${os.stroke}" stroke-width="0.8"${dash}/>`);
         push(`<line x1="${X(p1[0])}" y1="${Y(p1[1])}" x2="${X(p2[0])}" y2="${Y(p2[1])}" stroke="${os.stroke}" stroke-width="2.2"/>`);
         push(`<line x1="${X(q1[0])}" y1="${Y(q1[1])}" x2="${X(q2[0])}" y2="${Y(q2[1])}" stroke="${os.stroke}" stroke-width="2.2"/>`);
+      } else if (o.type === 'door' && o.style === 'barn') {
+        // barn door: open gap, slab drawn parked on the wall face beside the opening
+        push(`<polygon points="${[a0, a1, b1, b0].map(P).join(' ')}" fill="#ffffff" stroke="${os.stroke}" stroke-width="0.8"${dash}/>`);
+        const off = (o.face === 'A' ? 1 : -1) * (h + 0.12), sg = (o.slide ?? -1) < 0 ? -1 : 1;
+        const e0 = sg < 0 ? o.s0 + 0.1 : o.s1 - 0.1, e1 = e0 + sg * (o.width + 0.25);
+        const p1 = R.wallPoint(w, e0, off), p2 = R.wallPoint(w, e1, off);
+        push(`<line x1="${X(p1[0])}" y1="${Y(p1[1])}" x2="${X(p2[0])}" y2="${Y(p2[1])}" stroke="${os.stroke}" stroke-width="2.6"/>`);
       } else if (o.type === 'door') {
         // swing door: hinge at s0 on the interior side, leaf drawn perpendicular, arc to s1
         const side = w.kind === 'exterior' ? 1 : 1;

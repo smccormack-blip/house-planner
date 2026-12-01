@@ -532,12 +532,66 @@
       "note": "Stops where the sloped ceiling drops below rail height (8:12 pitch: ≈4'-9\" in from the wall); the low knee space beyond is closed by the slope."
     },
     {
-      "id": "part-L1",
-      "name": "First-floor partition (entry / family room)",
+      "id": "knee-T",
+      "name": "Stair knee wall (top flight)",
       "kind": "interior",
       "level": "lower",
       "start": [
-        "tExt + stairW",
+        "topFlightX0",
+        "wellN - stairW - tInt/2"
+      ],
+      "end": [
+        "wellE",
+        "wellN - stairW - tInt/2"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "slope",
+        "h0": "landZ + riser + 0.25",
+        "h1": "landZ + riser + (wellE - topFlightX0) * riser / tread + 0.25"
+      },
+      "rail": {
+        "h": 3.0,
+        "above": 0.25
+      },
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26: wall beside the stair follows the stair outline, with a railing like upstairs; open above (mudroom is open to the main floor)"
+    },
+    {
+      "id": "knee-B",
+      "name": "Stair knee wall (bottom flight)",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "tExt + stairW + tInt/2",
+        "wellN - stairW - 2*tread"
+      ],
+      "end": [
+        "tExt + stairW + tInt/2",
+        "wellN - stairW - tInt"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "slope",
+        "h0": "lowerZ + riser + 0.25",
+        "h1": "lowerZ + riser + (2*tread - tInt) * riser / tread + 0.25"
+      },
+      "rail": {
+        "h": 3.0,
+        "above": 0.25
+      },
+      "confidence": "inferred",
+      "source": "Owner 12/01/26: wall beside the stair follows the stair outline, with a railing like upstairs"
+    },
+    {
+      "id": "part-L1",
+      "name": "First-floor partition (entryway / family room)",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "wellE",
         "wellN - stairW - tInt/2"
       ],
       "end": [
@@ -596,6 +650,28 @@
       },
       "confidence": "inferred",
       "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
+    },
+    {
+      "id": "part-M1",
+      "name": "Mudroom / entryway wall",
+      "kind": "interior",
+      "level": "lower",
+      "start": [
+        "wellE + tInt/2",
+        "tExt"
+      ],
+      "end": [
+        "wellE + tInt/2",
+        "wellN - stairW - tInt"
+      ],
+      "thickness": "tInt",
+      "base": "lowerZ",
+      "top": {
+        "type": "flat",
+        "h": "-floorThk"
+      },
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26 + plans R5 A6 (9'-6½\" mudroom / 15'-1\" entryway, 5½\" wall): entry split; sliding barn door slides toward the front"
     }
   ],
   "openings": [
@@ -1045,7 +1121,7 @@
       "wall": "part-L1",
       "type": "opening",
       "style": "cased-opening",
-      "at": 10.0,
+      "at": 4.0,
       "width": 3.0,
       "sill": "lowerZ",
       "head": "lowerZ + 6.83",
@@ -1057,11 +1133,26 @@
       "wall": "part-U1",
       "type": "door",
       "style": "interior",
-      "at": "utilL/2",
+      "at": "utilL - 2",
       "width": 3.0,
       "sill": "lowerZ",
       "level": "lower",
-      "source": "Suggested 36\" door into the utility room (laundry appliances)"
+      "source": "Suggested: 36\" door at the north end of the utility room's west wall — level with the family room (no step), clear path from the west French doors for appliances, leaves the east (plumbing) wall and south wall free for washer/dryer, water heater and sink"
+    },
+    {
+      "id": "M1-d1",
+      "wall": "part-M1",
+      "type": "door",
+      "style": "barn",
+      "slide": -1,
+      "face": "B",
+      "at": "5.27 - tExt",
+      "width": 3.0,
+      "sill": "lowerZ + 0.67",
+      "head": "lowerZ + 0.67 + 6.83",
+      "level": "lower",
+      "confidence": "inferred",
+      "source": "Owner 12/01/26 + plans R5 A6 (9'-6½\" mudroom / 15'-1\" entryway, 5½\" wall): entry split; sliding barn door slides toward the front; opening ≈3'-0\" centred ≈5'-3\" from the front wall (scaled from A6); door hung on the entryway side (assumed)"
     }
   ],
   "floors": [
@@ -1435,7 +1526,32 @@
     },
     {
       "id": "entry",
-      "name": "Entryway (raised floor)",
+      "name": "Entryway",
+      "level": "lower",
+      "polygon": [
+        [
+          "wellE + tInt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "tExt"
+        ],
+        [
+          "W - tExt",
+          "wellN - stairW - tInt"
+        ],
+        [
+          "wellE + tInt",
+          "wellN - stairW - tInt"
+        ]
+      ],
+      "confidence": "confirmed",
+      "source": "Owner 12/01/26 + plans R5 A6 (9'-6½\" mudroom / 15'-1\" entryway, 5½\" wall): entry split; sliding barn door slides toward the front"
+    },
+    {
+      "id": "mud",
+      "name": "Mudroom",
       "level": "lower",
       "polygon": [
         [
@@ -1443,11 +1559,11 @@
           "tExt"
         ],
         [
-          "W - tExt",
+          "wellE",
           "tExt"
         ],
         [
-          "W - tExt",
+          "wellE",
           "wellN - stairW - tInt"
         ],
         [
@@ -1456,7 +1572,7 @@
         ]
       ],
       "confidence": "confirmed",
-      "source": "Owner video 12/01/26 + plans R5 A2 (9'-6 1/2\" front strip)"
+      "source": "Owner 12/01/26 + plans R5 A6 (9'-6½\" mudroom / 15'-1\" entryway, 5½\" wall): entry split; sliding barn door slides toward the front"
     },
     {
       "id": "family",
