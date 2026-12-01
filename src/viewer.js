@@ -20,9 +20,13 @@ import { ftIn } from '@hp/src/units.js';
 import { FIXTURES, isFixture, isLight, buildFixture, newFixture, effectiveLumens, resolveFixture, computeIlluminance, fcColor, sunVector, bounceFc, LIGHT_SCALE, pip } from '@hp/src/lighting.js';
 import { FullScreenQuad } from '@hp/vendor/addons/postprocessing/Pass.js';
 import { GuidedDenoiser } from '@hp/src/denoise.js';
+
 import { computeBoundsTree, acceleratedRaycast } from '@hp/vendor/three-mesh-bvh.module.js';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast; // BVH raycasts (falls back to brute force when a geometry has no tree)
+
+/** floor height of a level: lower (slab), main (0) or loft */
+export const levelZOf = (R, l) => (l === 'lower' ? R.env.lowerZ : l === 'loft' ? (R.env.loftZ ?? 0) : 0);
 
 const ACCENT = 0x2f6fb0;
 const EYE = 5.33;          // eye height (ft)
@@ -146,6 +150,7 @@ export class Viewer extends EventTarget {
     this.landscape = buildLandscape(); s.add(this.landscape);
     this.raycaster = new THREE.Raycaster();
     this.clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 4.5);
+    this.floorClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); // loft plan: hide everything below the loft deck
   }
 
   _initControls() {
@@ -332,7 +337,7 @@ export class Viewer extends EventTarget {
 
   // ---------------------------------------------------------------- building
   get R() { return this.store.resolved; }
-  get levelZ() { return this.level === 'lower' ? this.R.env.lowerZ : 0; }
+  get levelZ() { return levelZOf(this.R, this.level); }
   get cutY() { return this.levelZ + 4.5; }
 
   rebuildArch() {
@@ -426,9 +431,10 @@ export class Viewer extends EventTarget {
   /** context the lighting module needs to place fixtures against the current architecture */
   get fctx() {
     const R = this.R, doc = this.store.doc;
-    const levelZ = (l) => (l === 'lower' ? R.env.lowerZ : 0);
+    const levelZ = (l) => levelZOf(R, l);
     const ceilingAt = (x, y, level = 'main') => {
       if (level === 'lower') return -R.env.floorThk;
+      if (level === 'loft') return R.roofZ(x, y);
       const room = R.rooms.find((r) => r.level === 'main' && pointInPoly([x, y], r.polygon));
       if (room?.ceiling?.type === 'flat') return room.ceiling.h;
       return R.roofZ(x, y);
@@ -751,7 +757,7 @@ export class Viewer extends EventTarget {
       div.className = 'room-label';
       div.innerHTML = `<b>${escapeHtml(r.name.split(' (')[0])}</b><span>${Math.round(r.area)} sf</span>`;
       const obj = new CSS2DObject(div);
-      const z = r.level === 'lower' ? this.R.env.lowerZ : 0;
+      const z = levelZOf(this.R, r.level);
       obj.position.copy(toThree(c[0], c[1], z + 0.1));
       obj.userData.level = r.level;
       this.labels.add(obj);
@@ -776,20 +782,20 @@ export class Viewer extends EventTarget {
     const fill = new THREE.MeshBasicMaterial({ color: 0x2b3440 });
     const glass = new THREE.MeshBasicMaterial({ color: 0x8fb8d8 });
     const guardM = new THREE.MeshBasicMaterial({ color: 0x8b96a1 });
-    for (const lvl of ['main', 'lower']) {
+    for (const lvl of ['main', 'lower', 'loft']) {
       const g = new THREE.Group(); g.userData.level = lvl;
-      const lz = lvl === 'lower' ? R.env.lowerZ : 0, cut = lz + 4.5;
+      const lz = levelZOf(R, lvl), cut = lz + 4.5;
       for (const w of R.walls) {
         const isGuard = w.kind === 'guard';
         const maxTop = Math.max(...w.breaks.map((s) => w.topAt(s)));
-        if (isGuard) { if (lvl !== 'main' || w.base > cut) continue; }
+        if (isGuard) { if (lvl === 'lower' || (lvl === 'loft') !== (w.level === 'loft') || w.base > cut) continue; }
         else if (!(w.base <= cut && maxTop >= cut) || (w.level === 'main' && lvl === 'lower')) continue;
         const ops = w.openings.filter((o) => o.z0 < cut && o.z1 > cut - 0.01 && !isGuard);
         const gaps = ops.map((o) => [Math.max(0, o.s0), Math.min(w.len, o.s1)]).sort((a, b) => a[0] - b[0]);
         let s = 0; const segs = [];
         for (const gp of gaps) { if (gp[0] > s) segs.push([s, gp[0]]); s = Math.max(s, gp[1]); }
         if (s < w.len) segs.push([s, w.len]);
-        const yTop = isGuard ? 3.02 : cut - 0.02;
+        const yTop = isGuard ? lz + 3.02 : cut - 0.02;
         for (const [a, b] of segs) g.add(flatQuad(R, w, a, b, -w.thickness / 2, w.thickness / 2, yTop, isGuard ? guardM : fill));
         for (const o of ops) if (o.type === 'window' || (o.style || '').startsWith('slider')) g.add(flatQuad(R, w, o.s0, o.s1, -0.06, 0.06, cut - 0.02, glass));
       }
@@ -797,7 +803,7 @@ export class Viewer extends EventTarget {
       const pts = [];
       for (const st of R.stairs) {
         for (const t of [...st.treads, ...st.landings]) {
-          if (lvl === 'main' ? t.z < lz - 8.0 : t.z > cut) continue;
+          if (lvl === 'main' ? t.z < lz - 8.0 || t.z > cut : lvl === 'loft' ? t.z < lz - 1.5 || t.z > cut : t.z > cut) continue;
           const y = Math.min(t.z, cut) + 0.03;
           const ring = t.poly || [[t.min[0], t.min[1]], [t.max[0], t.min[1]], [t.max[0], t.max[1]], [t.min[0], t.max[1]]];
           const c = ring.map(([x, yy]) => new THREE.Vector3(x, y, -yy));
@@ -844,7 +850,9 @@ export class Viewer extends EventTarget {
     this.wiringRoot.visible = fv && FL.wiring;
     const clip = plan || t.section;
     this.clipPlane.constant = plan ? this.cutY : 4.5;
-    this.renderer.clippingPlanes = clip ? [this.clipPlane] : [];
+    const loftPlan = plan && this.level === 'loft';
+    this.floorClip.constant = -(this.levelZ - (this.R.env.loftThk ?? 1.5) - 0.05);
+    this.renderer.clippingPlanes = clip ? (loftPlan ? [this.clipPlane, this.floorClip] : [this.clipPlane]) : [];
     this._shadowsDirty();
     this.planOverlay.visible = plan;
     if (this.symRoot) this.symRoot.visible = plan;
@@ -988,7 +996,7 @@ export class Viewer extends EventTarget {
     if (ud.kind === 'opening') return { kind: 'opening', id: ud.id, point: h.point };
     if (ud.kind === 'floor' || ud.kind === 'stair') {
       const x = h.point.x, y = -h.point.z;
-      const lvl = h.point.y < -1 ? 'lower' : 'main';
+      const lvl = h.point.y < -1 ? 'lower' : h.point.y > (this.R.env.loftZ ?? 99) - 0.6 ? 'loft' : 'main';
       const room = this.R.rooms.find((r) => r.level === lvl && pointInPoly([x, y], r.polygon))
         || this.R.rooms.find((r) => pointInPoly([x, y], r.polygon));
       if (ud.kind === 'stair') return { kind: 'stair', id: ud.id, point: h.point };
@@ -1056,7 +1064,7 @@ export class Viewer extends EventTarget {
         });
       } else if (sel.kind === 'room') {
         const r = this.R.rooms.find((x) => x.id === sel.id);
-        const z = (r.level === 'lower' ? this.R.env.lowerZ : 0) + 0.05;
+        const z = levelZOf(this.R, r.level) + 0.05;
         const pts = r.polygon.map(([x, y]) => toThree(x, y, z)); pts.push(pts[0].clone());
         const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: ACCENT, depthTest: false }));
         l.renderOrder = 10; this.helpers.add(l);

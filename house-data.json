@@ -1613,8 +1613,16 @@
           "wellN - stairW - tInt"
         ],
         [
-          "tExt",
+          "tExt + stairW",
           "wellN - stairW - tInt"
+        ],
+        [
+          "tExt + stairW",
+          "wellN - stairW - 1.75"
+        ],
+        [
+          "tExt",
+          "wellN - stairW - 1.75"
         ]
       ],
       "confidence": "confirmed",
@@ -1677,6 +1685,31 @@
       ],
       "confidence": "inferred",
       "source": "Owner 12/01/26: utility/laundry room in the SE corner of the family room, against the deeper-stud east wall; size 8 x 10 chosen from suggested options"
+    },
+    {
+      "id": "loft",
+      "name": "Loft",
+      "level": "loft",
+      "polygon": [
+        [
+          "tExt",
+          "yPart"
+        ],
+        [
+          "W - tExt",
+          "yPart"
+        ],
+        [
+          "W - tExt",
+          "yi1"
+        ],
+        [
+          "tExt",
+          "yi1"
+        ]
+      ],
+      "confidence": "confirmed",
+      "source": "Plans R5 3/05/26 A7: loft over the bedrooms and bath"
     }
   ],
   "site": [
@@ -3880,6 +3913,201 @@
       "h": 0.375,
       "confidence": "inferred",
       "source": "Placed by eye from owner video 12/01/26 (rough-in in progress) — approximate"
+    },
+    {
+      "id": "f-rug",
+      "type": "rug",
+      "name": "Area rug 8x10",
+      "level": "lower",
+      "x": 19.6,
+      "y": 25.0,
+      "z": -9.5,
+      "rot": 0,
+      "w": 8,
+      "d": 10,
+      "h": 0.04,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-sofa",
+      "type": "sofa",
+      "name": "Sofa (faces the TV wall)",
+      "level": "lower",
+      "x": 16.4,
+      "y": 25.0,
+      "z": -9.5,
+      "rot": 90,
+      "w": 7,
+      "d": 3.1,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-coffee",
+      "type": "coffeeTable",
+      "name": "Coffee table",
+      "level": "lower",
+      "x": 19.4,
+      "y": 25.0,
+      "z": -9.5,
+      "rot": 90,
+      "w": 4,
+      "d": 2,
+      "h": 1.4,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-tv",
+      "type": "tvConsole",
+      "name": "Media console + TV (east wall)",
+      "level": "lower",
+      "x": 24.75,
+      "y": 25.0,
+      "z": -9.5,
+      "rot": 270,
+      "w": 6,
+      "d": 1.5,
+      "h": 2,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-arm1",
+      "type": "armchair",
+      "name": "Armchair",
+      "level": "lower",
+      "x": 20.2,
+      "y": 29.1,
+      "z": -9.5,
+      "rot": 0,
+      "w": 3,
+      "d": 3,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-side",
+      "type": "sideTable",
+      "name": "Side table",
+      "level": "lower",
+      "x": 16.4,
+      "y": 29.4,
+      "z": -9.5,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.9,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-shelf",
+      "type": "bookshelf",
+      "name": "Bookshelf (between windows)",
+      "level": "lower",
+      "x": 1.05,
+      "y": 21.2,
+      "z": -9.5,
+      "rot": 90,
+      "w": 3,
+      "d": 1.1,
+      "h": 6.5,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-gtab",
+      "type": "roundTable",
+      "name": "Game table",
+      "level": "lower",
+      "x": 6.8,
+      "y": 21.2,
+      "z": -9.5,
+      "rot": 0,
+      "w": 4,
+      "d": 4,
+      "h": 2.5,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-ch1",
+      "type": "chair",
+      "name": "Chair",
+      "level": "lower",
+      "x": 6.8,
+      "y": 23.4,
+      "z": -9.5,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-ch2",
+      "type": "chair",
+      "name": "Chair",
+      "level": "lower",
+      "x": 6.8,
+      "y": 19.0,
+      "z": -9.5,
+      "rot": 180,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-ch3",
+      "type": "chair",
+      "name": "Chair",
+      "level": "lower",
+      "x": 4.6,
+      "y": 21.2,
+      "z": -9.5,
+      "rot": 90,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-ch4",
+      "type": "chair",
+      "name": "Chair",
+      "level": "lower",
+      "x": 9.0,
+      "y": 21.2,
+      "z": -9.5,
+      "rot": 270,
+      "w": 1.6,
+      "d": 1.75,
+      "h": 2.8,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
+    },
+    {
+      "id": "f-plant",
+      "type": "plant",
+      "name": "Floor plant",
+      "level": "lower",
+      "x": 1.6,
+      "y": 38.4,
+      "z": -9.5,
+      "rot": 0,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 4.5,
+      "confidence": "speculative",
+      "source": "Suggested layout (owner 12/01/26 asked for suggested family-room furniture)"
     }
   ],
   "lighting": {

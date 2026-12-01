@@ -340,7 +340,7 @@ export function flipFaces(geo) {
 }
 
 export const DEFAULT_ASSIGNMENTS = {
-  floors: { great: { id: 'oak-light' }, vest: { id: 'oak-light' }, bath: { id: 'hex-tile-white' }, roomW: { id: 'oak-light' }, roomE: { id: 'oak-light' }, entry: { id: 'slate' } },
+  floors: { great: { id: 'oak-light' }, vest: { id: 'oak-light' }, bath: { id: 'hex-tile-white' }, roomW: { id: 'oak-light' }, roomE: { id: 'oak-light' }, entry: { id: 'slate' }, mud: { id: 'slate' }, family: { id: 'oak-light' }, utility: { id: 'concrete' }, loft: { id: 'oak-light' } },
   walls: { id: 'paint', color: '#efece5' },
   exterior: { id: 'lap-smartside', color: '#7b3b3a' }, // as built: red LP SmartSide lap siding
   exttrim: { id: 'frame-black', color: '#1d1e20' },      // black trim + Marvin "Ebony" clad window exteriors

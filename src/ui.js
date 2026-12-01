@@ -18,6 +18,7 @@ const PARAM_GROUPS = [
   ['Roof', ['roofThk', 'overhang']],
 ];
 const WINDOW_STYLES = ['casement-pair', 'casement', 'double-hung', 'fixed', 'awning', 'unknown'];
+const LEVEL_NAMES = { loft: 'Loft', main: 'Main floor', lower: 'Lower level' };
 const DOOR_STYLES = ['interior', 'entry-half-lite', 'slider-2-panel', 'french-pair', 'cased-opening'];
 
 const I = {
@@ -105,7 +106,7 @@ export class UI {
       <button class="iconbtn" data-act="redo" ${s.canRedo ? '' : 'disabled'} title="Redo ${esc(s.redoLabel || '')} (Ctrl+Y)">${icon('redo')}</button>
       <div class="sep"></div>
       ${plan ? `
-        <div class="seg">${['main', 'lower'].map((l) => `<button data-level="${l}" class="${v.level === l ? 'on' : ''}">${l === 'main' ? 'Main floor' : 'Lower level'}</button>`).join('')}</div>
+        <div class="seg">${['loft', 'main', 'lower'].map((l) => `<button data-level="${l}" class="${v.level === l ? 'on' : ''}">${LEVEL_NAMES[l]}</button>`).join('')}</div>
         <button class="chip ${t.grid ? 'on' : ''}" data-toggle="grid">Grid</button>
         <button class="chip ${t.labels ? 'on' : ''}" data-toggle="labels">Room labels</button>
       ` : `
@@ -382,7 +383,7 @@ export class UI {
 
   _roomPanel(pane, id) {
     const R = this.store.resolved, r = R.rooms.find((x) => x.id === id), dr = this.store.doc.rooms.find((x) => x.id === id);
-    pane.innerHTML = `<h3>${esc(r.name.split(' (')[0])}</h3><div class="sub">${r.level === 'main' ? 'Main floor' : 'Lower level'} · <span class="badge ${r.confidence}">${r.confidence}</span></div><div data-g="f"></div>
+    pane.innerHTML = `<h3>${esc(r.name.split(' (')[0])}</h3><div class="sub">${LEVEL_NAMES[r.level] || 'Main floor'} · <span class="badge ${r.confidence}">${r.confidence}</span></div><div data-g="f"></div>
       ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}`;
     const f = pane.querySelector('[data-g=f]');
     const F = resolveFinishes(this.store.doc);

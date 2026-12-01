@@ -31,6 +31,14 @@ function wallShape(w) {
 }
 
 /** merge user assignments over defaults */
+function pointInPolyXY([x, y], poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 export function resolveFinishes(doc) {
   const a = doc?.materials?.assignments || {};
   const f = structuredClone(DEFAULT_ASSIGNMENTS); f.ceilings = {};
@@ -179,11 +187,14 @@ export function buildScene(R, opts = {}) {
       G('ceilings').add(tag(new THREE.Mesh(cg, M.ceiling('entry')), { kind: 'ceiling', id: 'lower-ceiling', room: 'entry' }, false, true));
     }
   }
-  // per-room floor finishes (great room uses the slab surface itself)
+  // per-room floor finishes: a finish skin on each room's floor surface (great room uses the slab surface itself)
   for (const r of R.rooms) {
-    if (r.level !== 'main' || r.id === 'great') continue;
-    const g = new THREE.ShapeGeometry(new THREE.Shape(r.polygon.map(([x, y]) => new THREE.Vector2(x, y)))); g.rotateX(-Math.PI / 2); g.translate(0, 0.004, 0);
-    G('mainFloor').add(tag(new THREE.Mesh(g, M.floorOverlay(r.id)), { kind: 'floor', id: 'finish-' + r.id, room: r.id }, false, true));
+    if (r.id === 'great') continue;
+    const c = r.polygon.reduce((a, p) => [a[0] + p[0] / r.polygon.length, a[1] + p[1] / r.polygon.length], [0, 0]);
+    const under = R.floors.filter((f) => f.level === r.level && pointInPolyXY(c, f.outline));
+    const z = under.length ? Math.max(...under.map((f) => f.z)) : r.level === 'lower' ? R.env.lowerZ : r.level === 'loft' ? R.env.loftZ : 0;
+    const g = new THREE.ShapeGeometry(new THREE.Shape(r.polygon.map(([x, y]) => new THREE.Vector2(x, y)))); g.rotateX(-Math.PI / 2); g.translate(0, z + 0.004, 0);
+    G(r.level === 'lower' ? 'lowerLevel' : 'mainFloor').add(tag(new THREE.Mesh(g, M.floorOverlay(r.id)), { kind: 'floor', id: 'finish-' + r.id, room: r.id }, false, true));
   }
 
   // ---- Stairs: oak treads, painted risers & stringers ----
