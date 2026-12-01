@@ -18,7 +18,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
 kbd { display: inline-block; min-width: 18px; padding: 0 4px; margin: 0 1px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: #fff; font-size: 11px; text-align: center; }
 
-#shell { display: grid; height: 100vh; grid-template-columns: 52px 1fr 340px; grid-template-rows: 52px 1fr 28px;
+#shell { display: grid; height: 100vh; grid-template-columns: 52px 1fr 340px; grid-template-rows: auto 1fr 28px;
   grid-template-areas: "top top top" "rail view panel" "status status status"; }
 #topbar { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
 #rail { grid-area: rail; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: var(--panel); border-right: 1px solid var(--line); }
@@ -211,7 +211,7 @@ select[data-view] { width: 150px; }
 .tones { display: flex; gap: 6px; margin-top: 4px; }
 .tone { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
 
-#topbar { white-space: nowrap; }
+#topbar { white-space: nowrap; flex-wrap: wrap; row-gap: 6px; min-height: 52px; padding-top: 6px; padding-bottom: 6px; } /* wraps on narrower screens instead of cutting controls off */
 #topbar .chip { white-space: nowrap; }
 .menu-check { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
 .menu-check:hover { background: var(--line-2); }
@@ -226,8 +226,8 @@ select[data-view] { width: 150px; }
 .list .row .x:hover { color: #c0392b; }
 
 /* Phase 5: designs, images, documents, share */
-.tabs { overflow-x: auto; scrollbar-width: none; }
-.tabs::-webkit-scrollbar { display: none; }
+/* tabs wrap onto a second row on desktop so none are hidden (phones keep the swipeable strip below) */
+.tabs { flex-wrap: wrap; }
 .tabs button { flex: none; }
 .design-badge { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: inherit; font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; max-width: 220px; }
 .design-badge .dn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
