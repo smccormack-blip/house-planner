@@ -1137,7 +1137,9 @@
       "width": 3.0,
       "sill": "lowerZ",
       "level": "lower",
-      "source": "Suggested: 36\" door at the north end of the utility room's west wall — level with the family room (no step), clear path from the west French doors for appliances, leaves the east (plumbing) wall and south wall free for washer/dryer, water heater and sink"
+      "source": "Suggested: 36\" door at the north end of the utility room's west wall — level with the family room (no step), clear path from the west French doors for appliances, leaves the east (plumbing) wall and south wall free for washer/dryer, water heater and sink",
+      "head": "lowerZ + 6.83",
+      "confidence": "speculative"
     },
     {
       "id": "M1-d1",
