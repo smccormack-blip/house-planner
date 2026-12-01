@@ -505,8 +505,7 @@
         "h": "loftZ + 3.0"
       },
       "confidence": "inferred",
-      "source": "Plans R5 3/05/26 A7, A8",
-      "note": "Stops where the sloped ceiling drops below rail height (8:12 pitch: ≈4'-9\" in from the wall); the low knee space beyond is closed by the slope."
+      "source": "Plans R5 3/05/26 A7, A8"
     },
     {
       "id": "guard-L2",
@@ -528,8 +527,53 @@
         "h": "loftZ + 3.0"
       },
       "confidence": "inferred",
-      "source": "Plans R5 3/05/26 A7, A8",
-      "note": "Stops where the sloped ceiling drops below rail height (8:12 pitch: ≈4'-9\" in from the wall); the low knee space beyond is closed by the slope."
+      "source": "Plans R5 3/05/26 A7, A8"
+    },
+    {
+      "name": "Loft guard rail (raked under the ceiling)",
+      "kind": "guard",
+      "level": "loft",
+      "thickness": "0.3",
+      "base": "loftZ",
+      "confidence": "inferred",
+      "id": "guard-L1w",
+      "start": [
+        "tExt + 0.75",
+        "yPart"
+      ],
+      "end": [
+        "tExt + 4.75",
+        "yPart"
+      ],
+      "top": {
+        "type": "slope",
+        "h0": "plateH + (ridgeH - plateH)/(W/2 - tExt)*0.75 - 0.2",
+        "h1": "loftZ + 3.0"
+      },
+      "source": "Owner 12/01/26: loft guard continues to the wall, staying under the sloped ceiling"
+    },
+    {
+      "name": "Loft guard rail (raked under the ceiling)",
+      "kind": "guard",
+      "level": "loft",
+      "thickness": "0.3",
+      "base": "loftZ",
+      "confidence": "inferred",
+      "id": "guard-L2e",
+      "start": [
+        "W - tExt - 4.75",
+        "yPart"
+      ],
+      "end": [
+        "W - tExt - 0.75",
+        "yPart"
+      ],
+      "top": {
+        "type": "slope",
+        "h0": "loftZ + 3.0",
+        "h1": "plateH + (ridgeH - plateH)/(W/2 - tExt)*0.75 - 0.2"
+      },
+      "source": "Owner 12/01/26: loft guard continues to the wall, staying under the sloped ceiling"
     },
     {
       "id": "knee-T",

@@ -288,6 +288,8 @@ function buildCableRail(w, zb, zt, tag, placed, opts = {}) {
   const capW = sm ? RAIL.post + RAIL.boardT + 0.12 : RAIL.capW, zCap = sm ? zc + (RAIL.boardT - RAIL.post) / 2 : zc;
   const postFoot = sm ? zb - (sm.drop ?? 1.0) : zb;
   const box = (sx, sy, sz, x, y, mat, z = zRail) => { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(sx, sy, sz)), mat); m.position.set(x, y, z); g.add(tag(m, ud)); return m; };
+  // raked guard (top follows a sloped ceiling down to a wall): w.top.type === 'slope' gives the top line per s
+  const raked = w.top?.type === 'slope', ztAt = (s) => (raked ? w.topAt(s) : zt);
   const capY = zt - RAIL.capT / 2, boardY = zt - RAIL.capT - RAIL.board / 2, postTop = zt - RAIL.capT;
   // posts at both ends + evenly spaced, bays no wider than maxBay
   const s0 = RAIL.post / 2, s1 = L - RAIL.post / 2, bays = Math.max(1, Math.ceil((s1 - s0) / RAIL.maxBay));
@@ -295,7 +297,28 @@ function buildCableRail(w, zb, zt, tag, placed, opts = {}) {
     const s = s0 + (s1 - s0) * i / bays;
     const key = [w.a[0] + w.dir[0] * s, w.a[1] + w.dir[1] * s, zb].map((v) => v.toFixed(1)).join();
     if (placed.has(key)) continue; placed.add(key);
-    box(RAIL.post, postTop - postFoot, RAIL.post, s, (postFoot + postTop) / 2, M.post, zPost);
+    const pt = ztAt(s) - RAIL.capT;
+    if (pt - postFoot > 0.05) box(RAIL.post, pt - postFoot, RAIL.post, s, (postFoot + pt) / 2, M.post, zPost);
+  }
+  if (raked) {
+    // cap + board follow the slope; rods stay level and stop where they meet the board
+    const z0 = ztAt(0), z1 = ztAt(L), ang = Math.atan2(z1 - z0, L), Lc = Math.hypot(L, z1 - z0), k = 1 / Math.cos(ang);
+    const sl = (h, d, dy, mat, zz) => { const m = box(Lc + 0.06, h, d, L / 2, (z0 + z1) / 2 + dy * k, mat, zz); m.rotation.z = ang; };
+    sl(RAIL.capT, capW, -RAIL.capT / 2, M.cap, zCap);
+    sl(RAIL.board, RAIL.boardT, -RAIL.capT - RAIL.board / 2, M.board, zRail);
+    const under = RAIL.capT + RAIL.board + 0.25, rodBot = zb + 0.3, rodTop = Math.max(z0, z1) - under;
+    for (let i = 0; i < RAIL.rods; i++) {
+      const h = rodBot + (rodTop - rodBot) * i / (RAIL.rods - 1);
+      // s-range where the board's underside clears this rod
+      const sAt = (zz) => (Math.abs(z1 - z0) < 1e-6 ? null : (zz - z0) / (z1 - z0) * L);
+      let a = s0, b = s1; const sc = sAt(h + under);
+      if (sc !== null) { if (z1 > z0) a = Math.max(a, sc); else b = Math.min(b, sc); }
+      if (b - a < 0.15) continue;
+      const geo = new THREE.CylinderGeometry(RAIL.rodR, RAIL.rodR, b - a, 8); geo.rotateZ(Math.PI / 2);
+      const m = new THREE.Mesh(geo, M.rod); m.position.set((a + b) / 2, h, zRail); g.add(tag(m, ud, true, false));
+    }
+    g.updateMatrixWorld(true);
+    return g;
   }
   box(L + 0.06, RAIL.capT, capW, L / 2, capY, M.cap, zCap);
   box(L, RAIL.board, RAIL.boardT, L / 2, boardY, M.board);
