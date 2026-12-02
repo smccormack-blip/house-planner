@@ -110,6 +110,7 @@ export class UI {
         <button class="chip ${t.grid ? 'on' : ''}" data-toggle="grid">Grid</button>
         <button class="chip ${t.labels ? 'on' : ''}" data-toggle="labels">Room labels</button>
       ` : `
+        ${v.mode === 'walk' ? `<div class="seg" title="Go to floor (Page Up / Page Down)">${['loft', 'main', 'lower'].map((l) => `<button data-level="${l}" class="${v.level === l ? 'on' : ''}">${LEVEL_NAMES[l]}</button>`).join('')}</div>` : ''}
         ${v.mode === 'walk' ? `<button class="chip ${v.walkEdit ? 'on' : ''}" data-walkedit title="Edit mode (Tab): click objects to select and adjust them while you walk">✎ Edit</button>
           <button class="chip desk-only ${v.fly ? 'on' : ''}" data-fly title="Fly (F): W A S D move where you look, E up, Q down, scroll changes speed">✈ Fly</button>` : ''}
         <button class="chip ${v.lightView === 'surfaces' ? 'on' : ''}" data-lightview title="Colour every surface by how much light reaches it (foot-candles); hover to read values">▦ Light map</button>
@@ -146,7 +147,7 @@ export class UI {
     const sm = this.el.top.querySelector('[data-showmenu]'); if (sm) sm.onclick = (e) => { e.stopPropagation(); this.showMenu = !this.showMenu; this.renderTop(); if (this.showMenu) { const close = (ev) => { if (ev.target.closest?.('.menu-pop')) return; this.showMenu = false; this.renderTop(); removeEventListener('click', close); }; setTimeout(() => addEventListener('click', close), 0); } };
     this.el.top.querySelectorAll('[data-toggle2]').forEach((c) => c.onchange = () => v.setToggle(c.dataset.toggle2, c.checked));
     const ap = this.el.top.querySelector('[data-autophoto]'); if (ap) ap.onchange = () => v.setAutoPhoto(ap.checked);
-    this.el.top.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => v.setLevel(b.dataset.level));
+    this.el.top.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => v.goToFloor(b.dataset.level));
     this.el.top.querySelectorAll('[data-env]').forEach((b) => b.onclick = () => { v.setEnvironment({ preset: b.dataset.env }); if (this.tab === 'lighting') this.renderPanel(); });
     const vs = this.el.top.querySelector('[data-view]'); if (vs) vs.onchange = () => { if (vs.value) v.setView(vs.value); vs.value = ''; };
     const qs = this.el.top.querySelector('[data-quality]'); if (qs) qs.onchange = () => v.setQuality(qs.value);

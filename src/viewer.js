@@ -303,6 +303,11 @@ export class Viewer extends EventTarget {
     addEventListener('keydown', (e) => {
       if (this.mode !== 'walk' || e.target.closest?.('input, select, textarea')) return;
       if (this.selection && /^(Arrow|Page)/.test(e.code)) return; // arrows edit the selection instead of walking
+      if (e.code === 'PageUp' || e.code === 'PageDown') { // hop a floor
+        const order = ['lower', 'main', 'loft'], i = order.indexOf(this.level) + (e.code === 'PageUp' ? 1 : -1);
+        if (i >= 0 && i < order.length) this.goToFloor(order[i]);
+        e.preventDefault(); return;
+      }
       this.keys.add(e.code);
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });
@@ -1469,16 +1474,16 @@ export class Viewer extends EventTarget {
   }
 
   /** nearest point to `pref` (model x,y) on the main floor that is clear of furniture and walls */
-  _clearSpot(pref) {
-    const objs = this.store.doc.objects || [];
-    const R = this.R;
+  _clearSpot(pref, level = 'main') {
+    const objs = (this.store.doc.objects || []).filter((o) => (o.level || 'main') === level);
+    const R = this.R, lz = levelZOf(R, level);
     const clear = ([x, y]) => {
       if (x < R.env.tExt + 1 || x > R.env.W - R.env.tExt - 1 || y < R.env.tExt + 1 || y > R.env.L - R.env.tExt - 1) return false;
-      const hole = R.floors.find((f) => f.level === 'main')?.holes.some((h) => pointInPoly([x, y], h));
-      if (hole) return false;
-      if (R.walls.some((w) => w.kind !== 'exterior' && distToSeg([x, y], w.a, w.b) < RADIUS + w.thickness / 2 + 0.2)) return false;
+      const fy = this._floorAt(x, y, level);
+      if (fy === null || this._headroomAt(x, y, fy) < EYE + 0.6) return false; // real floor on this level, room to stand
+      if (R.walls.some((w) => w.kind !== 'exterior' && (w.level || 'main') === level && distToSeg([x, y], w.a, w.b) < RADIUS + w.thickness / 2 + 0.2)) return false;
       return !objs.some((o) => {
-        if ((o.z || 0) > EYE || o.type === 'rug') return false;
+        if ((o.z || 0) - lz > EYE || o.type === 'rug') return false;
         const r = THREE.MathUtils.degToRad(-(o.rot || 0)), dx = x - o.x, dy = y - o.y;
         const lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
         return Math.abs(lx) < o.w / 2 + RADIUS + 0.3 && Math.abs(ly) < o.d / 2 + RADIUS + 0.3;
@@ -1494,6 +1499,50 @@ export class Viewer extends EventTarget {
     return pref;
   }
 
+  /** feet height of the walkable surface on `level` at plan point (x, y), or null if there is no floor there (stairwell, open to below, outside the loft) */
+  _floorAt(x, y, level) {
+    const lz = levelZOf(this.R, level), rc = this.raycaster;
+    rc.set(toThree(x, y, lz + 2.5), new THREE.Vector3(0, -1, 0)); rc.far = 4.2;
+    const h = rc.intersectObjects(this._groundColliders().filter((r) => r !== this.objRoot), true).find((i) => i.object.isMesh && visibleDeep(i.object));
+    rc.far = Infinity;
+    return h && Math.abs(h.point.y - lz) < 1.3 ? h.point.y : null;
+  }
+  _headroomAt(x, y, feet) {
+    const rc = this.raycaster; rc.set(toThree(x, y, feet + 0.3), new THREE.Vector3(0, 1, 0)); rc.far = 30;
+    const g = this.archGroups, roots = ['mainFloor', 'roof', 'ceilings', 'stairs', 'lowerLevel'].map((k) => g[k]).filter(Boolean);
+    const h = rc.intersectObjects(roots, true).find((i) => i.object.isMesh && visibleDeep(i.object));
+    rc.far = Infinity;
+    return h ? h.point.y - feet : 99;
+  }
+  /** Walk: travel to another floor, landing on its floor (same spot if that spot has floor and headroom, else the middle of its largest room) */
+  goToFloor(level) {
+    if (this.mode !== 'walk') return this.setLevel(level);
+    const R = this.R, p = this.persp.position;
+    if (this.fly) this.fly = false;
+    let pt = [p.x, -p.z];
+    const room = R.rooms.filter((r) => r.level === level).sort((a, b) => b.area - a.area)[0];
+    const pref = level === 'main' ? [R.env.W / 2, R.env.yPart * 0.62]
+      : room ? room.polygon.reduce((a, q) => [a[0] + q[0] / room.polygon.length, a[1] + q[1] / room.polygon.length], [0, 0]) : pt;
+    const here = this._clearSpot(pt, level);
+    pt = this._floorAt(here[0], here[1], level) !== null && Math.hypot(here[0] - pt[0], here[1] - pt[1]) < 3 ? here : this._clearSpot(pref, level);
+    const fy = this._floorAt(pt[0], pt[1], level) ?? levelZOf(R, level);
+    const dir = new THREE.Vector3(); this.persp.getWorldDirection(dir); dir.y = 0;
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
+    this.persp.position.copy(toThree(pt[0], pt[1], fy + EYE));
+    this.persp.lookAt(this.persp.position.clone().add(dir));
+    const e = new THREE.Euler().setFromQuaternion(this.persp.quaternion, 'YXZ');
+    this.look.yaw = e.y; this.look.pitch = e.x;
+    this.walkState = { vy: 0, feet: fy };
+    if (this.level !== level) this.setLevel(level);
+    this._emit('walkpos', { x: pt[0], y: pt[1], feet: fy });
+    this._wake = performance.now();
+  }
+  /** keep the active floor in step with where the walker actually is (stairs, fly) */
+  _trackLevel(feet) {
+    const lz = this.R.env.loftZ ?? 99;
+    const lvl = feet > lz - 1.5 ? 'loft' : feet > -3 ? 'main' : 'lower';
+    if (lvl !== this.level) this.setLevel(lvl);
+  }
   _walkColliders() {
     const out = [];
     const g = this.archGroups;
@@ -1531,6 +1580,7 @@ export class Viewer extends EventTarget {
     if (mv.lengthSq() === 0 && (st.f || st.s)) { mv.addScaledVector(fwd, st.f).addScaledVector(right, st.s); mag = Math.min(1, Math.hypot(st.f, st.s)); }
     if (mv.lengthSq() > 0) cam.position.add(mv.normalize().multiplyScalar(v * mag));
     this.walkState.feet = cam.position.y - EYE;
+    if (mv.lengthSq() > 0) this._trackLevel(this.walkState.feet);
     if (mv.lengthSq() > 0) this._emit('walkpos', { x: cam.position.x, y: -cam.position.z, feet: this.walkState.feet, fly: true });
   }
 
@@ -1578,6 +1628,7 @@ export class Viewer extends EventTarget {
     if (groundY >= feet - 0.05) { nf = groundY; this.walkState.vy = 0; }
     else { this.walkState.vy -= 32 * dt; nf = Math.max(groundY, feet + this.walkState.vy * dt); }
     this.walkState.feet = nf;
+    this._trackLevel(nf);
     cam.position.y += (nf + EYE - cam.position.y) * Math.min(1, dt * 14);
     this._emit('walkpos', { x: cam.position.x, y: -cam.position.z, feet: nf });
   }
